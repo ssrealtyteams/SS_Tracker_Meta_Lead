@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
+import MetaToolsPanel from './MetaToolsPanel';
 import { Radio, RefreshCw, Phone, Mail, MapPin, Search, FlaskConical, Volume2, VolumeX, AlertTriangle } from 'lucide-react';
 
 interface MetaLead {
@@ -111,6 +112,11 @@ export default function MetaLeadsClient() {
     };
   }, [live, load]);
 
+  const reloadSilently = useCallback(() => {
+    firstLoad.current = true; // do not toast/beep for bulk-added leads
+    load();
+  }, [load]);
+
   const patch = async (id: string, body: { status?: string; notes?: string }) => {
     setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, ...body } : l)));
     const res = await fetch('/api/admin/meta-leads', {
@@ -192,6 +198,8 @@ export default function MetaLeadsClient() {
           <AlertTriangle size={14} /> {error}
         </div>
       )}
+
+      <MetaToolsPanel onChanged={reloadSilently} />
 
       <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-52">

@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   const where = since ? { createdAt: { gt: new Date(since) } } : {};
   try {
     const [leads, total, newCount] = await Promise.all([
-      prisma.metaLead.findMany({ where, orderBy: { createdAt: 'desc' }, take: 500 }),
+      prisma.metaLead.findMany({ where, orderBy: { createdAt: 'desc' }, take: 2000 }),
       prisma.metaLead.count(),
       prisma.metaLead.count({ where: { status: 'NEW' } }),
     ]);
