@@ -148,7 +148,7 @@ export default function LoginPage() {
               href="/"
               className="text-slate-500 hover:text-slate-900 font-semibold transition-colors"
             >
-              ← Back to Agent Calling Form
+              ← Back to Home
             </Link>
             <span className="text-[11px] text-slate-400 font-medium">SS Realty System</span>
           </div>

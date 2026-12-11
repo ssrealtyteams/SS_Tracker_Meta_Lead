@@ -166,3 +166,31 @@ model SiteDailyTask {
 }
 
 
+
+// Leads received in real time from Meta (Facebook / Instagram) Lead Ads via webhook
+model MetaLead {
+  id            String   @id @default(cuid())
+  leadgenId     String   @unique
+  name          String?
+  phone         String?
+  email         String?
+  city          String?
+  formId        String?
+  formName      String?
+  adId          String?
+  adName        String?
+  adsetName     String?
+  campaignName  String?
+  pageId        String?
+  fields        Json?
+  fetchError    String?
+  status        String   @default("NEW") // NEW | CONTACTED | QUALIFIED | JUNK
+  notes         String?
+  isTest        Boolean  @default(false)
+  metaCreatedAt DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([phone])
+}

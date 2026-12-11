@@ -17,11 +17,8 @@ import {
   X,
   RotateCcw,
   Sparkles,
-  PhoneCall,
   CheckCircle2,
-  ExternalLink,
 } from 'lucide-react';
-import Link from 'next/link';
 import {
   addAgent,
   toggleAgent,
@@ -314,16 +311,6 @@ export default function SettingsClient({ initialAgents, initialConfig }: Props) 
         </div>
 
         <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
-          <Link
-            href="/"
-            target="_blank"
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all"
-            title="Open Calling Form in new tab"
-          >
-            <PhoneCall size={13} className="text-emerald-600" />
-            <span>Open Calling Form</span>
-            <ExternalLink size={12} className="text-slate-400" />
-          </Link>
           <button
             onClick={handleResetDefaults}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-xs font-semibold transition-all cursor-pointer"

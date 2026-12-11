@@ -8,10 +8,10 @@ import {
   LayoutDashboard,
   MapPin,
   TableProperties,
+  Radio,
   LogOut,
   Menu,
   X,
-  PhoneCall,
   UserCheck,
   HardHat,
   SlidersHorizontal,
@@ -26,6 +26,7 @@ const navItems = [
   { href: '/admin/site-staff', label: 'Site Staff & Projects', icon: HardHat },
   { href: '/admin/visits', label: 'Site Visits Center', icon: MapPin },
   { href: '/admin/leads', label: 'Leads & Dedup Grid', icon: TableProperties },
+  { href: '/admin/meta-leads', label: 'Meta Leads (Live)', icon: Radio },
   { href: '/admin/settings', label: 'Form & Master Settings', icon: SlidersHorizontal },
 ];
 
@@ -122,14 +123,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Footer */}
         <div className="p-3 border-t border-slate-100 space-y-1.5 bg-slate-50/50">
-          <Link
-            href="/"
-            prefetch={false}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition-all"
-          >
-            <PhoneCall size={15} className="text-emerald-600" />
-            Agent Calling Form
-          </Link>
           <button
             onClick={() => signOut({ callbackUrl: '/login' })}
             className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-all cursor-pointer text-left"
