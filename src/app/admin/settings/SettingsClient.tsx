@@ -533,7 +533,7 @@ export default function SettingsClient({ initialAgents, initialConfig }: Props) 
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
             <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2 mb-3">
               <Building2 size={16} className="text-indigo-600" />
-              Naya SS Realty Project Add Karein
+              Naya Sikho Business Project Add Karein
             </h2>
             <form onSubmit={handleAddProject} className="flex flex-col sm:flex-row gap-3">
               <div className="flex-1">
@@ -561,10 +561,10 @@ export default function SettingsClient({ initialAgents, initialConfig }: Props) 
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-xs font-black uppercase text-slate-800 tracking-wider">
-                  Currently Active SS Realty Projects ({config.projects.length})
+                  Currently Active Sikho Business Projects ({config.projects.length})
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  Calling Form ke "SS Realty Project" dropdown me ye sabhi projects live available rahenge.
+                  Calling Form ke "Sikho Business Project" dropdown me ye sabhi projects live available rahenge.
                 </p>
               </div>
             </div>

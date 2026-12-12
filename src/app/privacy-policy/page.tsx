@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | SS Realty Hub',
-  description: 'How SS Realty Hub collects, uses and protects your information.',
+  title: 'Privacy Policy | Sikho Business',
+  description: 'How Sikho Business collects, uses and protects your information.',
 };
 
 export default function PrivacyPolicyPage() {
@@ -11,7 +11,7 @@ export default function PrivacyPolicyPage() {
       <h1 className="text-3xl font-bold mb-2">Privacy Policy</h1>
       <p className="text-sm text-slate-500 mb-6">Last updated: December 11, 2026</p>
       <p className="mb-4">
-        This Privacy Policy explains how SS Realty Hub (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;), operating at
+        This Privacy Policy explains how Sikho Business (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;), operating at
         sikhobusiness.com, collects, uses and protects your information.
       </p>
 
@@ -52,7 +52,7 @@ export default function PrivacyPolicyPage() {
 
       <h2 className="text-xl font-semibold mt-6 mb-2">6. Contact us</h2>
       <p className="mb-4">
-        SS Realty Hub<br />
+        Sikho Business<br />
         Email: ssrealtyteams@gmail.com<br />
         Website: https://sikhobusiness.com
       </p>

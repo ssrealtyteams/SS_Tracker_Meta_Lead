@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'SS Realty Hub | Something Good Is Coming Soon',
-  description: 'Something good is on its way. SS Realty Hub is getting ready to share exciting news with you.',
+  title: 'Sikho Business | Something Good Is Coming Soon',
+  description: 'Something good is on its way. Sikho Business is getting ready to share exciting news with you.',
 };
 
 export default function HomePage() {
@@ -12,8 +12,10 @@ export default function HomePage() {
       <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-emerald-500/20 blur-3xl" />
 
       <div className="relative z-10 max-w-2xl text-center">
+        <img src="/logo.jpg" alt="Sikho Business logo" className="mx-auto mb-6 h-24 w-24 rounded-3xl bg-white object-contain p-1 shadow-lg" />
+
         <p className="mb-6 inline-block rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-indigo-200">
-          SS Realty Hub
+          Sikho Business
         </p>
 
         <h1 className="text-4xl font-extrabold leading-tight sm:text-6xl">
@@ -32,7 +34,7 @@ export default function HomePage() {
           <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-indigo-300" />
         </div>
 
-        <p className="mt-12 text-xs text-slate-500">&copy; {new Date().getFullYear()} SS Realty Hub. All rights reserved.</p>
+        <p className="mt-12 text-xs text-slate-500">&copy; {new Date().getFullYear()} Sikho Business. All rights reserved.</p>
       </div>
     </main>
   );

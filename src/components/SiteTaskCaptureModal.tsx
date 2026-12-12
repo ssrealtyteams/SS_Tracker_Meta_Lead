@@ -189,7 +189,7 @@ export default function SiteTaskCaptureModal({
         });
 
         const bannerTitle =
-          mode === 'MORNING' ? 'SS REALTY • WORK PLAN' : 'SS REALTY • WORK PROOF';
+          mode === 'MORNING' ? 'SIKHO BUSINESS • WORK PLAN' : 'SIKHO BUSINESS • WORK PROOF';
 
         // Title line
         ctx.fillStyle = '#f8fafc';

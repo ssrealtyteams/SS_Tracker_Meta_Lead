@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Building2, Mail, Lock, Eye, EyeOff, Loader2, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2, ShieldCheck, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function LoginPage() {
@@ -45,10 +45,8 @@ export default function LoginPage() {
       <div className="relative z-10 w-full max-w-md space-y-6">
         {/* Logo */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-700 via-indigo-600 to-indigo-500 text-white shadow-md shadow-indigo-500/20 mb-1">
-            <Building2 size={28} />
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">SS REALTY</h1>
+          <img src="/logo.jpg" alt="Sikho Business logo" className="inline-block w-20 h-20 rounded-2xl object-contain bg-white border border-slate-200 shadow-md mb-1" />
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">SIKHO BUSINESS</h1>
           <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Admin Operations Portal</p>
         </div>
 
@@ -150,7 +148,7 @@ export default function LoginPage() {
             >
               ← Back to Home
             </Link>
-            <span className="text-[11px] text-slate-400 font-medium">SS Realty System</span>
+            <span className="text-[11px] text-slate-400 font-medium">Sikho Business System</span>
           </div>
         </div>
       </div>

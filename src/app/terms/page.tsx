@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | SS Realty Hub',
-  description: 'Terms of Service for SS Realty Hub.',
+  title: 'Terms of Service | Sikho Business',
+  description: 'Terms of Service for Sikho Business.',
 };
 
 export default function TermsPage() {
@@ -16,7 +16,7 @@ export default function TermsPage() {
 
       <h2 className="text-xl font-semibold mt-6 mb-2">1. Our services</h2>
       <p className="mb-4">
-        SS Realty Hub provides information and consultation related to real estate and business services. Information on
+        Sikho Business provides information and consultation related to real estate and business services. Information on
         our website and ads is for general guidance only and is not a guarantee of any outcome.
       </p>
 
@@ -35,7 +35,7 @@ export default function TermsPage() {
 
       <h2 className="text-xl font-semibold mt-6 mb-2">4. Intellectual property</h2>
       <p className="mb-4">
-        All content on this website belongs to SS Realty Hub unless stated otherwise and may not be copied without
+        All content on this website belongs to Sikho Business unless stated otherwise and may not be copied without
         permission.
       </p>
 

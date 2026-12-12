@@ -113,11 +113,11 @@ async function stampWatermarkOnPhoto(
         ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
         ctx.fillRect(0, canvas.height - barHeight, canvas.width, barHeight);
 
-        // 3. Header text: SS REALTY • PUNCH IN (ENTRY) or PUNCH OUT (EXIT)
+        // 3. Header text: SIKHO BUSINESS • PUNCH IN (ENTRY) or PUNCH OUT (EXIT)
         ctx.fillStyle = '#ffffff';
         ctx.font = `bold ${Math.round(canvas.width * 0.035)}px sans-serif`;
         const punchLabel = params.punchType === 'PUNCH_IN' ? 'PUNCH IN (ENTRY)' : 'PUNCH OUT (EXIT)';
-        ctx.fillText(`SS REALTY • ${punchLabel}`, 18, canvas.height - barHeight + 24);
+        ctx.fillText(`SIKHO BUSINESS • ${punchLabel}`, 18, canvas.height - barHeight + 24);
 
         // 4. Subtitle: Employee | Project | Date Time
         ctx.font = `${Math.round(canvas.width * 0.026)}px sans-serif`;
@@ -857,12 +857,10 @@ export default function AttendanceLedgerView({
         <header className="bg-white border-b border-slate-200/90 sticky top-0 z-30 shadow-2xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-3 w-full sm:w-auto">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-700 via-indigo-600 to-indigo-500 flex items-center justify-center text-white shadow-xs shrink-0">
-                <Building2 className="w-5 h-5 text-white" />
-              </div>
+              <img src="/logo.jpg" alt="Sikho Business logo" className="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 shrink-0" />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-extrabold text-base tracking-tight text-slate-900">SS REALTY</span>
+                  <span className="font-extrabold text-base tracking-tight text-slate-900">SIKHO BUSINESS</span>
                   <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                     Live Site Ledger
                   </span>

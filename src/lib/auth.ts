@@ -15,14 +15,6 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
 
-        // Master admin credential fallback (ssrealtyteams@gmail.com / Admin@123)
-        if (
-          credentials.email === 'ssrealtyteams@gmail.com' &&
-          credentials.password === 'Admin@123'
-        ) {
-          return { id: 'admin-master', email: 'ssrealtyteams@gmail.com', name: 'SS Realty Admin' };
-        }
-
         try {
           const user = await prisma.adminUser.findUnique({
             where: { email: credentials.email as string },
@@ -33,7 +25,7 @@ export const authOptions: NextAuthOptions = {
           const isValid = await compare(credentials.password as string, user.password);
           if (!isValid) return null;
 
-          return { id: user.id, email: user.email, name: 'SS Realty Admin' };
+          return { id: user.id, email: user.email, name: 'Sikho Business Admin' };
         } catch {
           return null;
         }

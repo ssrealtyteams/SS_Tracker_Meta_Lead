@@ -10,12 +10,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'SS Realty CRM | Lead Pipeline & Visit Management',
-  description: 'Real Estate Lead Pipeline & Site Visit Management CRM for SS Realty (ssrealty.org)',
-  keywords: 'real estate, CRM, lead management, site visits, SS Realty',
-  authors: [{ name: 'SS Realty' }],
+  title: 'Sikho Business CRM | Lead Pipeline & Visit Management',
+  description: 'Real Estate Lead Pipeline & Site Visit Management CRM for Sikho Business (sikhobusiness.com)',
+  keywords: 'real estate, CRM, lead management, site visits, Sikho Business',
+  authors: [{ name: 'Sikho Business' }],
   openGraph: {
-    title: 'SS Realty CRM',
+    title: 'Sikho Business CRM',
     description: 'Lead Pipeline & Visit Management System',
     type: 'website',
   },

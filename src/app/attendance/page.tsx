@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   AlertCircle,
   RotateCcw,
-  Building2,
   ShieldCheck,
   Sparkles,
   ExternalLink,
@@ -178,7 +177,7 @@ export default function AttendancePage() {
         });
         const punchLabel = punchType === 'PUNCH_IN' ? 'PUNCH IN (ENTRY)' : 'PUNCH OUT (EXIT)';
 
-        ctx.fillText(`SS REALTY • ${punchLabel}`, 18, canvas.height - barHeight + 24);
+        ctx.fillText(`SIKHO BUSINESS • ${punchLabel}`, 18, canvas.height - barHeight + 24);
 
         ctx.font = `${Math.round(canvas.width * 0.026)}px sans-serif`;
         ctx.fillStyle = '#cbd5e1';
@@ -398,10 +397,8 @@ export default function AttendancePage() {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 flex flex-col justify-center items-center font-sans">
         <div className="max-w-md w-full text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto border border-indigo-500/30">
-            <Building2 className="w-6 h-6 animate-pulse" />
-          </div>
-          <h2 className="text-lg font-bold text-white">SS Realty Attendance Portal</h2>
+          <img src="/logo.jpg" alt="Sikho Business logo" className="w-12 h-12 rounded-2xl object-contain bg-white border border-slate-200 shrink-0" />
+          <h2 className="text-lg font-bold text-white">Sikho Business Attendance Portal</h2>
           <p className="text-xs text-slate-400">Loading secure punch system...</p>
         </div>
       </div>
@@ -431,12 +428,10 @@ export default function AttendancePage() {
         <header className="mb-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20 shrink-0">
-                <Building2 className="w-5 h-5" />
-              </div>
+              <img src="/logo.jpg" alt="Sikho Business logo" className="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 shrink-0" />
               <div>
                 <h1 className="text-base sm:text-lg font-bold text-white flex items-center gap-1.5">
-                  SS Realty <span className="text-[10px] bg-indigo-500/30 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-400/20 font-semibold">Site Tracker</span>
+                  Sikho Business <span className="text-[10px] bg-indigo-500/30 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-400/20 font-semibold">Site Tracker</span>
                 </h1>
                 <p className="text-xs text-slate-400">Smart Face Verified Attendance</p>
               </div>
@@ -458,7 +453,7 @@ export default function AttendancePage() {
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Direct Face Punch Active
             </span>
             <span className="text-[11px] text-slate-500 font-medium">
-              SS Realty Site System
+              Sikho Business Site System
             </span>
           </div>
         </header>
@@ -897,7 +892,7 @@ export default function AttendancePage() {
 
         {/* Footer info */}
         <footer className="mt-6 text-center text-xs text-slate-500 pb-4">
-          <p>SS Realty Construction Management System &copy; 2026</p>
+          <p>Sikho Business Construction Management System &copy; 2026</p>
         </footer>
       </div>
 

@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import {
-  Building2,
   LayoutDashboard,
   MapPin,
   TableProperties,
@@ -73,11 +72,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Logo & Collapse Button */}
         <div className="p-4 sm:p-5 flex items-center justify-between gap-3 border-b border-slate-100 whitespace-nowrap">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-700 via-indigo-600 to-indigo-500 flex items-center justify-center text-white shadow-xs shrink-0">
-              <Building2 size={20} className="text-white" />
-            </div>
+            <img src="/logo.jpg" alt="Sikho Business logo" className="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 shrink-0" />
             <div>
-              <p className="text-[15px] font-extrabold text-slate-900 leading-tight">SS Realty</p>
+              <p className="text-[15px] font-extrabold text-slate-900 leading-tight">Sikho Business</p>
               <p className="text-[10px] text-indigo-600 font-bold uppercase tracking-wider">Admin Portal</p>
             </div>
           </div>
@@ -138,10 +135,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Mobile header */}
         <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white sticky top-0 z-20 shadow-xs">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
-              <Building2 size={16} />
-            </div>
-            <span className="text-sm font-bold text-slate-900">SS Realty Admin</span>
+            <img src="/logo.jpg" alt="Sikho Business logo" className="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200 shrink-0" />
+            <span className="text-sm font-bold text-slate-900">Sikho Business Admin</span>
           </div>
           <button
             onClick={() => setMobileOpen(!mobileOpen)}

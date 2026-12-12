@@ -244,7 +244,7 @@ export default function LeadsGridClient({ initialLeads, agents }: Props) {
     ];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Leads Report');
-    XLSX.writeFile(wb, `SS_Realty_Leads_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+    XLSX.writeFile(wb, `Sikho_Business_Leads_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
     toast.success(`Exported ${filteredLeads.length} leads to Excel (.xlsx) successfully`);
   };
 

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Data Deletion Instructions | SS Realty Hub',
-  description: 'How to request deletion of your data held by SS Realty Hub.',
+  title: 'Data Deletion Instructions | Sikho Business',
+  description: 'How to request deletion of your data held by Sikho Business.',
 };
 
 export default function DataDeletionPage() {
@@ -10,7 +10,7 @@ export default function DataDeletionPage() {
     <main className="mx-auto max-w-3xl px-4 py-10 leading-relaxed">
       <h1 className="text-3xl font-bold mb-4">Data Deletion Instructions</h1>
       <p className="mb-4">
-        If you submitted your details to SS Realty Hub through a Facebook or Instagram lead ad or through
+        If you submitted your details to Sikho Business through a Facebook or Instagram lead ad or through
         sikhobusiness.com, you can ask us to delete your data at any time.
       </p>
 

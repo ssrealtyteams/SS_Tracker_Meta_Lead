@@ -37,7 +37,7 @@ node_modules\.bin\prisma db push
 npx ts-node --compiler-options "{\"module\":\"CommonJS\"}" prisma/seed.ts
 ```
 This creates:
-- Admin: `ssrealtyteams@gmail.com` / `Admin@123`
+- Admin: `ssrealtyteams@gmail.com` (only if `ADMIN_INITIAL_PASSWORD` is set in the environment)
 - 6 agents: Nihal, Ayaan, Nikhil, Bhavishya, Gulshan, Vikas
 - 10 sample leads with visits and dispositions
 
@@ -64,7 +64,7 @@ App runs at: **http://localhost:3000**
 | Field | Value |
 |-------|-------|
 | Email | `ssrealtyteams@gmail.com` |
-| Password | `Admin@123` |
+| Password | Not stored in code. Change it from Admin → Settings |
 
 ---
 

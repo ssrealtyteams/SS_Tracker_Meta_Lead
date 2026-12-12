@@ -6,17 +6,19 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Seeding SS Realty database...');
 
-  // Upsert admin user
-  const hashedPassword = await hash('Admin@123', 12);
-  await prisma.adminUser.upsert({
-    where: { email: 'ssrealtyteams@gmail.com' },
-    update: {},
-    create: {
-      email: 'ssrealtyteams@gmail.com',
-      password: hashedPassword,
-    },
-  });
-  console.log('✅ Admin user seeded');
+  // Create the first admin only when a password is supplied; an existing admin is never changed.
+  const initialPassword = process.env.ADMIN_INITIAL_PASSWORD;
+  if (initialPassword) {
+    await prisma.adminUser.upsert({
+      where: { email: 'ssrealtyteams@gmail.com' },
+      update: {},
+      create: {
+        email: 'ssrealtyteams@gmail.com',
+        password: await hash(initialPassword, 12),
+      },
+    });
+    console.log('✅ Admin user seeded');
+  }
 
   // Seed agents
   const agents = [
