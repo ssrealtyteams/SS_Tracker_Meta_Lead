@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import MetaToolsPanel from './MetaToolsPanel';
+import MetaReports, { monthKey } from './MetaReports';
 import { Radio, RefreshCw, Phone, Mail, MapPin, Search, FlaskConical, Volume2, VolumeX, AlertTriangle } from 'lucide-react';
 
 interface MetaLead {
@@ -13,6 +14,7 @@ interface MetaLead {
   email: string | null;
   city: string | null;
   formId: string | null;
+  formName: string | null;
   adName: string | null;
   adsetName: string | null;
   campaignName: string | null;
@@ -33,6 +35,22 @@ const statusStyle: Record<string, string> = {
   QUALIFIED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   JUNK: 'bg-slate-100 text-slate-500 border-slate-200',
 };
+
+// Fields already shown in their own columns; everything else the visitor filled in the form is listed as "Form answers"
+const BASIC_KEYS = new Set([
+  'full_name', 'name', 'first_name', 'last_name', 'lead_name', 'customer_name',
+  'phone_number', 'phone', 'mobile', 'mobile_number', 'contact', 'contact_number', 'whatsapp_number',
+  'email', 'email_address', 'city',
+  'id', 'lead_id', 'leadgen_id', 'created_time', 'created', 'date', 'lead_date', 'created_at', 'time',
+  'campaign_name', 'campaign', 'ad_name', 'ad', 'adset_name', 'ad_set_name', 'form_name', 'form',
+]);
+
+function answers(l: MetaLead): [string, string][] {
+  if (!l.fields) return [];
+  return Object.entries(l.fields)
+    .filter(([k, v]) => !BASIC_KEYS.has(k) && v !== null && v !== undefined && String(v).trim() !== '')
+    .map(([k, v]) => [k.replace(/_/g, ' ').replace(/\s+/g, ' ').trim(), String(v).replace(/_/g, ' ')] as [string, string]);
+}
 
 function beep() {
   try {
@@ -60,6 +78,8 @@ export default function MetaLeadsClient() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [monthFilter, setMonthFilter] = useState('');
+  const [campaignFilter, setCampaignFilter] = useState('');
   const [flash, setFlash] = useState<Set<string>>(new Set());
   const knownIds = useRef<Set<string>>(new Set());
   const firstLoad = useRef(true);
@@ -138,10 +158,14 @@ export default function MetaLeadsClient() {
     const q = search.trim().toLowerCase();
     return leads.filter((l) => {
       if (statusFilter !== 'ALL' && l.status !== statusFilter) return false;
+      if (monthFilter && monthKey(l.createdAt) !== monthFilter) return false;
+      if (campaignFilter && (l.campaignName || '(no campaign name)') !== campaignFilter) return false;
       if (!q) return true;
-      return [l.name, l.phone, l.email, l.city, l.campaignName, l.adName].some((v) => v?.toLowerCase().includes(q));
+      return [l.name, l.phone, l.email, l.city, l.campaignName, l.adName, l.formName, ...answers(l).map(([, v]) => v)].some((v) =>
+        v?.toLowerCase().includes(q)
+      );
     });
-  }, [leads, search, statusFilter]);
+  }, [leads, search, statusFilter, monthFilter, campaignFilter]);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { ALL: leads.length };
@@ -201,6 +225,14 @@ export default function MetaLeadsClient() {
 
       <MetaToolsPanel onChanged={reloadSilently} />
 
+      <MetaReports
+        leads={leads}
+        monthFilter={monthFilter}
+        campaignFilter={campaignFilter}
+        onMonth={setMonthFilter}
+        onCampaign={setCampaignFilter}
+      />
+
       <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-52">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -234,6 +266,7 @@ export default function MetaLeadsClient() {
                 <th className="px-4 py-3">Received</th>
                 <th className="px-4 py-3">Lead</th>
                 <th className="px-4 py-3">Contact</th>
+                <th className="px-4 py-3">Form answers</th>
                 <th className="px-4 py-3">Campaign / Ad</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Notes</th>
@@ -242,12 +275,12 @@ export default function MetaLeadsClient() {
             <tbody className="divide-y divide-slate-100">
               {loading && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-400">Loading...</td>
+                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">Loading...</td>
                 </tr>
               )}
               {!loading && filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-slate-400">
+                  <td colSpan={7} className="px-4 py-12 text-center text-slate-400">
                     No Meta leads yet. New leads from your Facebook/Instagram lead ads will show up here automatically.
                   </td>
                 </tr>
@@ -279,9 +312,24 @@ export default function MetaLeadsClient() {
                       <p className="flex items-center gap-1.5 text-slate-500"><MapPin size={11} /> {l.city}</p>
                     )}
                   </td>
+                  <td className="px-4 py-3 text-slate-600 min-w-44">
+                    {answers(l).length === 0 ? (
+                      <span className="text-slate-300">-</span>
+                    ) : (
+                      <dl className="space-y-0.5">
+                        {answers(l).map(([k, v]) => (
+                          <div key={k} className="text-[11px] leading-snug">
+                            <dt className="inline capitalize text-slate-400">{k}: </dt>
+                            <dd className="inline font-semibold text-slate-700">{v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-slate-600">
                     <p className="font-semibold">{l.campaignName || '-'}</p>
                     <p className="text-[10px] text-slate-400">{[l.adsetName, l.adName].filter(Boolean).join(' / ')}</p>
+                    {l.formName && <p className="text-[10px] text-slate-400">Form: {l.formName}</p>}
                   </td>
                   <td className="px-4 py-3">
                     <select

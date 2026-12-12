@@ -81,7 +81,11 @@ export function cleanPhone(v?: string | null): string | null {
   return c || null;
 }
 
-export function toLeadData(leadgenId: string, lead: GraphLead | undefined, extra: { pageId?: string | null; formId?: string | null; error?: string | null }) {
+export function toLeadData(
+  leadgenId: string,
+  lead: GraphLead | undefined,
+  extra: { pageId?: string | null; formId?: string | null; formName?: string | null; error?: string | null }
+) {
   const map: Record<string, string> = {};
   for (const f of lead?.field_data ?? []) map[f.name.toLowerCase()] = f.values?.[0] ?? '';
   const first = [map['first_name'], map['last_name']].filter(Boolean).join(' ');
@@ -92,6 +96,7 @@ export function toLeadData(leadgenId: string, lead: GraphLead | undefined, extra
     email: pick(map, ['email']) ?? null,
     city: pick(map, ['city']) ?? null,
     formId: lead?.form_id ?? extra.formId ?? null,
+    formName: extra.formName ?? null,
     adId: lead?.ad_id ?? null,
     adName: lead?.ad_name ?? null,
     adsetName: lead?.adset_name ?? null,
@@ -103,18 +108,79 @@ export function toLeadData(leadgenId: string, lead: GraphLead | undefined, extra
   };
 }
 
-/** Insert or refresh a lead. Never overwrites status / notes that an admin has set. */
-export async function saveLead(data: ReturnType<typeof toLeadData>) {
-  const existing = await prisma.metaLead.findUnique({ where: { leadgenId: data.leadgenId } });
+export interface ExistingInfo {
+  fetchError: string | null;
+  phone: string | null;
+  hasFields: boolean;
+  campaignName: string | null;
+  formName: string | null;
+  adName: string | null;
+}
+
+/** One query that tells which leads are already stored and which of them lack details. */
+export async function loadExistingIndex(): Promise<Map<string, ExistingInfo>> {
+  const rows = await prisma.metaLead.findMany({
+    select: { leadgenId: true, fetchError: true, phone: true, campaignName: true, formName: true, adName: true, fields: true },
+  });
+  const map = new Map<string, ExistingInfo>();
+  for (const r of rows) {
+    map.set(r.leadgenId, {
+      fetchError: r.fetchError,
+      phone: r.phone,
+      hasFields: r.fields !== null,
+      campaignName: r.campaignName,
+      formName: r.formName,
+      adName: r.adName,
+    });
+  }
+  return map;
+}
+
+/**
+ * Insert or refresh a lead. Never overwrites status / notes that an admin has set.
+ * An already stored lead is refreshed only when it lacks details that Meta now provides
+ * (form answers, campaign / ad / form name) or its earlier fetch failed.
+ */
+export async function saveLead(data: ReturnType<typeof toLeadData>, known?: Map<string, ExistingInfo>) {
+  const existing: ExistingInfo | null | undefined = known
+    ? known.get(data.leadgenId)
+    : await prisma.metaLead
+        .findUnique({
+          where: { leadgenId: data.leadgenId },
+          select: { fetchError: true, phone: true, campaignName: true, formName: true, adName: true, fields: true },
+        })
+        .then((r) => (r ? { ...r, hasFields: r.fields !== null } : null));
+
   if (!existing) {
     await prisma.metaLead.create({ data: { ...data, createdAt: data.metaCreatedAt ?? undefined } });
+    known?.set(data.leadgenId, {
+      fetchError: data.fetchError,
+      phone: data.phone,
+      hasFields: data.fields !== undefined,
+      campaignName: data.campaignName,
+      formName: data.formName,
+      adName: data.adName,
+    });
     return 'created' as const;
   }
-  if (existing.fetchError || !existing.phone) {
-    await prisma.metaLead.update({ where: { leadgenId: data.leadgenId }, data });
-    return 'updated' as const;
+
+  const needsRefresh =
+    !!existing.fetchError ||
+    !existing.phone ||
+    (!existing.hasFields && data.fields !== undefined) ||
+    (!existing.campaignName && !!data.campaignName) ||
+    (!existing.formName && !!data.formName) ||
+    (!existing.adName && !!data.adName);
+  if (!needsRefresh) return 'unchanged' as const;
+
+  // write only values Meta actually returned, so nothing already stored is blanked out
+  const update: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(data)) {
+    if (v !== null && v !== undefined && k !== 'leadgenId') update[k] = v;
   }
-  return 'unchanged' as const;
+  update.fetchError = data.fetchError;
+  await prisma.metaLead.update({ where: { leadgenId: data.leadgenId }, data: update as Prisma.MetaLeadUpdateInput });
+  return 'updated' as const;
 }
 
 export async function fetchLeadById(leadgenId: string, token: string): Promise<{ lead?: GraphLead; error?: string }> {
@@ -164,6 +230,7 @@ export async function syncMetaLeads(): Promise<SyncResult> {
   try {
     if (!pageId) throw new Error('META_PAGE_ID is not set');
     const token = await getPageToken();
+    const known = await loadExistingIndex();
 
     for await (const form of paged<{ id: string; name?: string }>(`${GRAPH}/${pageId}/leadgen_forms`, {
       fields: 'id,name,status',
@@ -171,24 +238,22 @@ export async function syncMetaLeads(): Promise<SyncResult> {
       access_token: token,
     })) {
       res.forms++;
-      let leads: AsyncGenerator<GraphLead>;
+      const extra = { pageId, formId: form.id, formName: form.name ?? null };
+      const handle = async (lead: GraphLead) => {
+        if (!lead.id) return;
+        res.fetched++;
+        const r = await saveLead(toLeadData(lead.id, lead, extra), known);
+        if (r === 'created') res.created++;
+        if (r === 'updated') res.updated++;
+      };
       try {
-        leads = paged<GraphLead>(`${GRAPH}/${form.id}/leads`, { fields: LEAD_FIELDS_RICH, limit: '100', access_token: token });
-        for await (const lead of leads) {
-          if (!lead.id) continue;
-          res.fetched++;
-          const r = await saveLead(toLeadData(lead.id, lead, { pageId, formId: form.id }));
-          if (r === 'created') res.created++;
-          if (r === 'updated') res.updated++;
+        for await (const lead of paged<GraphLead>(`${GRAPH}/${form.id}/leads`, { fields: LEAD_FIELDS_RICH, limit: '100', access_token: token })) {
+          await handle(lead);
         }
       } catch {
         // rich fields may be refused for tokens without ads permission: retry this form with basic fields
         for await (const lead of paged<GraphLead>(`${GRAPH}/${form.id}/leads`, { fields: LEAD_FIELDS_BASIC, limit: '100', access_token: token })) {
-          if (!lead.id) continue;
-          res.fetched++;
-          const r = await saveLead(toLeadData(lead.id, lead, { pageId, formId: form.id }));
-          if (r === 'created') res.created++;
-          if (r === 'updated') res.updated++;
+          await handle(lead);
         }
       }
     }
@@ -198,7 +263,7 @@ export async function syncMetaLeads(): Promise<SyncResult> {
     for (const f of failed) {
       const { lead, error } = await fetchLeadById(f.leadgenId, token);
       if (lead) {
-        await saveLead(toLeadData(f.leadgenId, lead, { pageId: f.pageId, formId: f.formId }));
+        await saveLead(toLeadData(f.leadgenId, lead, { pageId: f.pageId, formId: f.formId, formName: f.formName }));
         res.retried++;
       } else if (error && error !== f.fetchError) {
         await prisma.metaLead.update({ where: { id: f.id }, data: { fetchError: error } });
@@ -297,6 +362,81 @@ export async function metaHealth(): Promise<Health> {
     }
   }
   return health;
+}
+
+export interface CampaignInfo {
+  id: string;
+  name: string;
+  accountName: string;
+  status: string;
+  effectiveStatus: string;
+  objective: string | null;
+  startTime: string | null;
+  spend: number | null;
+  leads: number | null;
+}
+
+/** Lists the ad campaigns of every ad account the token can see, with live status (ACTIVE / PAUSED ...) and lifetime leads. */
+export async function fetchCampaigns(): Promise<{ ok: boolean; campaigns: CampaignInfo[]; errors: string[] }> {
+  const { token } = metaEnv();
+  const errors: string[] = [];
+  const campaigns: CampaignInfo[] = [];
+  if (!token) return { ok: false, campaigns, errors: ['META_PAGE_ACCESS_TOKEN is not set'] };
+
+  const accounts: { id: string; name?: string }[] = [];
+  const extraAccount = process.env.META_AD_ACCOUNT_ID?.trim();
+  if (extraAccount) accounts.push({ id: extraAccount.startsWith('act_') ? extraAccount : `act_${extraAccount}` });
+  try {
+    for await (const a of paged<{ id: string; name?: string }>(`${GRAPH}/me/adaccounts`, { fields: 'id,name', limit: '50', access_token: token })) {
+      if (!accounts.some((x) => x.id === a.id)) accounts.push(a);
+    }
+  } catch (e) {
+    errors.push(`Ad accounts: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  if (accounts.length === 0 && errors.length === 0) {
+    errors.push('No ad account is assigned to the system user. Add your Ad account in Business Settings > System users > Add assets.');
+  }
+
+  for (const acc of accounts) {
+    try {
+      const stats = new Map<string, { spend: number; leads: number }>();
+      try {
+        for await (const row of paged<{ campaign_id: string; spend?: string; actions?: { action_type: string; value: string }[] }>(
+          `${GRAPH}/${acc.id}/insights`,
+          { level: 'campaign', fields: 'campaign_id,spend,actions', date_preset: 'maximum', limit: '200', access_token: token },
+          10
+        )) {
+          const lead = (row.actions ?? []).find((a) => a.action_type === 'lead' || a.action_type === 'onsite_conversion.lead_grouped');
+          stats.set(row.campaign_id, { spend: Number(row.spend ?? 0), leads: lead ? Number(lead.value) : 0 });
+        }
+      } catch (e) {
+        errors.push(`Insights (${acc.name ?? acc.id}): ${e instanceof Error ? e.message : String(e)}`);
+      }
+      for await (const c of paged<{ id: string; name: string; status: string; effective_status: string; objective?: string; start_time?: string }>(
+        `${GRAPH}/${acc.id}/campaigns`,
+        { fields: 'id,name,status,effective_status,objective,start_time', limit: '100', access_token: token },
+        10
+      )) {
+        const s = stats.get(c.id);
+        campaigns.push({
+          id: c.id,
+          name: c.name,
+          accountName: acc.name ?? acc.id,
+          status: c.status,
+          effectiveStatus: c.effective_status,
+          objective: c.objective ?? null,
+          startTime: c.start_time ?? null,
+          spend: s ? s.spend : null,
+          leads: s ? s.leads : null,
+        });
+      }
+    } catch (e) {
+      errors.push(`Campaigns (${acc.name ?? acc.id}): ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  const rank = (s: string) => (s === 'ACTIVE' ? 0 : s === 'PAUSED' ? 1 : 2);
+  campaigns.sort((a, b) => rank(a.effectiveStatus) - rank(b.effectiveStatus) || (b.startTime ?? '').localeCompare(a.startTime ?? ''));
+  return { ok: errors.length === 0 || campaigns.length > 0, campaigns, errors };
 }
 
 export async function subscribePage(): Promise<{ ok: boolean; error?: string }> {
