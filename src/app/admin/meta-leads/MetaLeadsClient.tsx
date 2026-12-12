@@ -45,11 +45,16 @@ const BASIC_KEYS = new Set([
   'campaign_name', 'campaign', 'ad_name', 'ad', 'adset_name', 'ad_set_name', 'form_name', 'form',
 ]);
 
+const MAX_ANSWER_COLS = 6;
+
+const human = (k: string) => k.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** [rawQuestionKey, answer] pairs of one lead (basic contact fields excluded). */
 function answers(l: MetaLead): [string, string][] {
   if (!l.fields) return [];
   return Object.entries(l.fields)
     .filter(([k, v]) => !BASIC_KEYS.has(k) && v !== null && v !== undefined && String(v).trim() !== '')
-    .map(([k, v]) => [k.replace(/_/g, ' ').replace(/\s+/g, ' ').trim(), String(v).replace(/_/g, ' ')] as [string, string]);
+    .map(([k, v]) => [k, String(v).replace(/_/g, ' ')] as [string, string]);
 }
 
 function beep() {
@@ -167,6 +172,16 @@ export default function MetaLeadsClient() {
     });
   }, [leads, search, statusFilter, monthFilter, campaignFilter]);
 
+  // Each form question becomes its own column: the most common questions first, the rest go to "Other answers"
+  const answerCols = useMemo(() => {
+    const freq = new Map<string, number>();
+    for (const l of filtered) for (const [k] of answers(l)) freq.set(k, (freq.get(k) ?? 0) + 1);
+    return [...freq.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, MAX_ANSWER_COLS)
+      .map(([k]) => k);
+  }, [filtered]);
+
   const counts = useMemo(() => {
     const c: Record<string, number> = { ALL: leads.length };
     STATUSES.forEach((s) => (c[s] = leads.filter((l) => l.status === s).length));
@@ -266,7 +281,12 @@ export default function MetaLeadsClient() {
                 <th className="px-4 py-3">Received</th>
                 <th className="px-4 py-3">Lead</th>
                 <th className="px-4 py-3">Contact</th>
-                <th className="px-4 py-3">Form answers</th>
+                {answerCols.map((k) => (
+                  <th key={k} className="px-4 py-3 min-w-36 max-w-56 normal-case tracking-normal align-bottom" title={human(k)}>
+                    <span className="line-clamp-3 text-[10px] font-bold leading-tight">{human(k)}</span>
+                  </th>
+                ))}
+                <th className="px-4 py-3">Other answers</th>
                 <th className="px-4 py-3">Campaign / Ad</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Notes</th>
@@ -275,12 +295,12 @@ export default function MetaLeadsClient() {
             <tbody className="divide-y divide-slate-100">
               {loading && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">Loading...</td>
+                  <td colSpan={6 + answerCols.length} className="px-4 py-10 text-center text-slate-400">Loading...</td>
                 </tr>
               )}
               {!loading && filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-slate-400">
+                  <td colSpan={6 + answerCols.length} className="px-4 py-12 text-center text-slate-400">
                     No Meta leads yet. New leads from your Facebook/Instagram lead ads will show up here automatically.
                   </td>
                 </tr>
@@ -312,17 +332,27 @@ export default function MetaLeadsClient() {
                       <p className="flex items-center gap-1.5 text-slate-500"><MapPin size={11} /> {l.city}</p>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 min-w-44">
-                    {answers(l).length === 0 ? (
+                  {answerCols.map((k) => {
+                    const v = l.fields?.[k];
+                    return (
+                      <td key={k} className="px-4 py-3 text-[11px] font-semibold capitalize text-slate-700">
+                        {v ? String(v).replace(/_/g, ' ') : <span className="font-normal text-slate-300">-</span>}
+                      </td>
+                    );
+                  })}
+                  <td className="px-4 py-3 min-w-40">
+                    {answers(l).filter(([k]) => !answerCols.includes(k)).length === 0 ? (
                       <span className="text-slate-300">-</span>
                     ) : (
                       <dl className="space-y-0.5">
-                        {answers(l).map(([k, v]) => (
-                          <div key={k} className="text-[11px] leading-snug">
-                            <dt className="inline capitalize text-slate-400">{k}: </dt>
-                            <dd className="inline font-semibold text-slate-700">{v}</dd>
-                          </div>
-                        ))}
+                        {answers(l)
+                          .filter(([k]) => !answerCols.includes(k))
+                          .map(([k, v]) => (
+                            <div key={k} className="text-[11px] leading-snug">
+                              <dt className="inline text-slate-400">{human(k)}: </dt>
+                              <dd className="inline font-semibold text-slate-700">{v}</dd>
+                            </div>
+                          ))}
                       </dl>
                     )}
                   </td>
