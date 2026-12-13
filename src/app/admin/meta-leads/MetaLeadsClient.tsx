@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import MetaToolsPanel from './MetaToolsPanel';
 import MetaReports, { monthKey } from './MetaReports';
-import { Radio, RefreshCw, Phone, Mail, MapPin, Search, FlaskConical, Volume2, VolumeX, AlertTriangle } from 'lucide-react';
+import { Radio, RefreshCw, Phone, Mail, MapPin, Search, FlaskConical, Volume2, VolumeX, AlertTriangle, Download } from 'lucide-react';
 
 interface MetaLead {
   id: string;
@@ -172,6 +172,36 @@ export default function MetaLeadsClient() {
     });
   }, [leads, search, statusFilter, monthFilter, campaignFilter]);
 
+  // Exports the leads currently shown (search, status, month and campaign filters applied); each form question gets its own column.
+  const exportExcel = async () => {
+    try {
+      const XLSX = await import('xlsx');
+      const questions = [...new Set(filtered.flatMap((l) => answers(l).map(([k]) => k)))];
+      const headers = [
+        'Received', 'Name', 'Phone', 'Email', 'City', 'Status', 'Notes',
+        'Campaign', 'Ad set', 'Ad', 'Form', ...questions.map(human), 'Test lead',
+      ];
+      const rows = filtered.map((l) => {
+        const a = new Map(answers(l));
+        return [
+          new Date(l.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+          l.name, l.phone, l.email, l.city, l.status, l.notes,
+          l.campaignName, l.adsetName, l.adName, l.formName,
+          ...questions.map((k) => a.get(k)),
+          l.isTest ? 'Yes' : '',
+        ].map((v) => v ?? '');
+      });
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      ws['!cols'] = headers.map(() => ({ wch: 22 }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Meta Leads');
+      XLSX.writeFile(wb, `Sikho_Business_Meta_Leads_${new Date().toISOString().split('T')[0]}.xlsx`);
+      toast.success(`${filtered.length} leads Excel mein download ho gayi`);
+    } catch {
+      toast.error('Excel download nahi ho paya');
+    }
+  };
+
   // Each form question becomes its own column: the most common questions first, the rest go to "Other answers"
   const answerCols = useMemo(() => {
     const freq = new Map<string, number>();
@@ -222,6 +252,13 @@ export default function MetaLeadsClient() {
             className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
           >
             <RefreshCw size={15} />
+          </button>
+          <button
+            onClick={exportExcel}
+            disabled={filtered.length === 0}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+          >
+            <Download size={14} /> Download Excel ({filtered.length})
           </button>
           <button
             onClick={sendTest}
