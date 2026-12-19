@@ -151,6 +151,7 @@ export default function AttendancePage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraSectionRef = useRef<HTMLDivElement | null>(null);
 
   // Real-time Clock (Strictly Asia/Kolkata Indian Time)
   const [currentTimeStr, setCurrentTimeStr] = useState('');
@@ -269,6 +270,7 @@ export default function AttendancePage() {
         }
         setCameraActive(true);
         setCapturedImage(null);
+        setTimeout(() => cameraSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
 
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
@@ -285,8 +287,20 @@ export default function AttendancePage() {
         }
         return;
       } catch (err: unknown) {
-        console.warn('In-page camera stream failed, falling back to native camera input:', err);
+        console.warn('In-page camera stream failed:', err);
         setCameraActive(false);
+        const name = err instanceof DOMException ? err.name : '';
+        toast.error(
+          name === 'NotAllowedError' || name === 'SecurityError'
+            ? 'Camera ki permission band hai. Browser mein camera allow karein, ya neeche "Phone camera se photo lein" dabayein.'
+            : name === 'NotFoundError'
+            ? 'Is device mein camera nahi mila. Neeche "Phone camera se photo lein" dabayein.'
+            : 'Camera nahi khul paya. Neeche "Phone camera se photo lein" dabayein.',
+          { duration: 7000 }
+        );
+        // The phone only lets us open its camera app from a direct tap, not after waiting for a permission prompt,
+        // so the user taps the fallback button shown below instead of us calling click() here.
+        return;
       }
     }
 
@@ -638,7 +652,7 @@ export default function AttendancePage() {
               </div>
 
               {/* Step 3: Live Selfie Camera Viewfinder (Direct Camera Only, No Gallery) */}
-              <div className="pt-1">
+              <div className="pt-1 scroll-mt-4" ref={cameraSectionRef}>
                 <label className="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2 flex items-center justify-between gap-2 flex-wrap">
                   <span>
                     3. Live Selfie Verification <span className="text-rose-500">*</span>
@@ -741,6 +755,19 @@ export default function AttendancePage() {
                     >
                       <Camera className="w-4 h-4" />
                       <span>Open Camera &amp; Click Selfie</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!selectedEmployee) {
+                          toast.error('Kripya pehle 1. Apni Photo / Naam select karein!');
+                          return;
+                        }
+                        fileInputRef.current?.click();
+                      }}
+                      className="mt-3 block mx-auto text-xs font-bold text-indigo-700 underline underline-offset-2 cursor-pointer py-2"
+                    >
+                      Camera nahi khul raha? Phone camera se photo lein
                     </button>
                   </div>
                 )}

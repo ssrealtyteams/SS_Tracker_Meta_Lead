@@ -53,13 +53,18 @@ export default function EmployeeGridSelect({
     };
   }, [isOpen]);
 
+  // Bring the opened list into view; the page itself scrolls (no inner scroll box that traps touches)
+  useEffect(() => {
+    if (isOpen) containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [isOpen]);
+
   const handleSelect = (empName: string) => {
     onChange(empName);
     setIsOpen(false);
   };
 
   return (
-    <div ref={containerRef} className={`relative w-full ${isOpen ? 'z-40' : 'z-10'}`}>
+    <div ref={containerRef} className={`relative w-full scroll-mt-3 ${isOpen ? 'z-40' : 'z-10'}`}>
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
@@ -117,7 +122,7 @@ export default function EmployeeGridSelect({
         <div
           role="listbox"
           aria-label="Employee list"
-          className="mt-2 w-full bg-white border-2 border-indigo-200 rounded-2xl shadow-2xl shadow-slate-900/15 p-3 sm:p-4 max-h-[65vh] overflow-y-auto"
+          className="mt-2 w-full bg-white border-2 border-indigo-200 rounded-2xl shadow-2xl shadow-slate-900/15 p-3 sm:p-4"
         >
           <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
             <span className="text-xs font-bold text-slate-700">
