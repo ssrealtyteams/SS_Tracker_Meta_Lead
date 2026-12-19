@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   Camera,
   Clock,
@@ -9,61 +9,125 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
-  ExternalLink,
   SwitchCamera,
 } from 'lucide-react';
-import toast, { Toaster } from 'react-hot-toast';
-import Link from 'next/link';
-import SiteTaskCaptureModal from '@/components/SiteTaskCaptureModal';
+import toast from 'react-hot-toast';
+import EmployeeGridSelect, { type EmployeeOption } from '@/components/EmployeeGridSelect';
 
-const DEFAULT_PROJECTS = [
-  'Nivasa II (Site 1)',
-  'Nirvana',
-  'Orchid',
-  'Velora',
-  'The Arch',
-  'Vasundhara',
-  'Amaryllis',
-  'Floria',
-  'Other / Custom Site',
-];
+const DEFAULT_PROJECT_NAME = 'Bunny Toys';
 
-const DEFAULT_STAFF = [
-  'Ravi Tanwar',
-  'Naveen Tanwar',
-  'Harshit',
-];
+const BUNNY_TOYS_EMPLOYEES: EmployeeOption[] = Array.from({ length: 12 }, (_, idx) => {
+  const num = idx + 1;
+  return {
+    id: `emp_${num}`,
+    name: `Employee ${num}`,
+    avatar: `/employees/emp-${num}.svg`,
+  };
+});
+
+/** Cute hand-drawn Bunny Toys emblem for the header */
+function BunnyToysLogo({ className = 'w-11 h-11' }: { className?: string }) {
+  return (
+    <div
+      className={`${className} rounded-2xl bg-gradient-to-br from-amber-100 via-rose-100 to-indigo-100 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-xs`}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 48 48" className="w-8 h-8" fill="none" stroke="#1e293b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        {/* Left & Right Bunny Ears */}
+        <path d="M18 20 C15 10, 17 5, 20 6 C22 7, 22 14, 22 19" fill="#fff1f2" />
+        <path d="M30 20 C33 10, 31 5, 28 6 C26 7, 26 14, 26 19" fill="#fff1f2" />
+        {/* Bunny Head */}
+        <ellipse cx="24" cy="28" rx="11.5" ry="10" fill="#ffffff" />
+        {/* Eyes */}
+        <circle cx="20" cy="26.5" r="1.3" fill="#1e293b" stroke="none" />
+        <circle cx="28" cy="26.5" r="1.3" fill="#1e293b" stroke="none" />
+        {/* Rosy Cheeks */}
+        <circle cx="16.5" cy="29.5" r="1.8" fill="#fda4af" stroke="none" opacity="0.7" />
+        <circle cx="31.5" cy="29.5" r="1.8" fill="#fda4af" stroke="none" opacity="0.7" />
+        {/* Nose & Smile */}
+        <path d="M22.8 29.5 L24 30.8 L25.2 29.5 Z" fill="#f43f5e" stroke="#f43f5e" strokeWidth="1.2" />
+        <path d="M21.5 32.5 Q24 34.5 26.5 32.5" />
+      </svg>
+    </div>
+  );
+}
+
+/** Subtle repeating toy sketch SVG background pattern */
+function ToySketchPattern() {
+  return (
+    <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-[0.45]" aria-hidden="true">
+      <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern
+            id="bunny-toys-sketch-pattern"
+            width="180"
+            height="180"
+            patternUnits="userSpaceOnUse"
+          >
+            {/* Sketch 1: Cute Bunny Head */}
+            <g transform="translate(18, 18)" stroke="#94a3b8" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.38">
+              <path d="M12 18 C10 8, 13 4, 15 6 C17 8, 16 14, 16 17" />
+              <path d="M24 18 C26 8, 23 4, 21 6 C19 8, 20 14, 20 17" />
+              <ellipse cx="18" cy="25" rx="9" ry="7.5" />
+              <circle cx="15" cy="24" r="0.9" fill="#94a3b8" />
+              <circle cx="21" cy="24" r="0.9" fill="#94a3b8" />
+              <path d="M16.5 27.5 Q18 29 19.5 27.5" />
+            </g>
+
+            {/* Sketch 2: Toy Building Blocks */}
+            <g transform="translate(108, 24)" stroke="#94a3b8" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.34">
+              <rect x="4" y="16" width="16" height="16" rx="2.5" />
+              <rect x="20" y="16" width="16" height="16" rx="2.5" />
+              <rect x="12" y="2" width="16" height="14" rx="2.5" />
+              <path d="M17 12 L20 6 L23 12 M18 10.5 H22" />
+            </g>
+
+            {/* Sketch 3: Little Toy Bear */}
+            <g transform="translate(104, 108)" stroke="#94a3b8" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.36">
+              <circle cx="11" cy="11" r="4" />
+              <circle cx="27" cy="11" r="4" />
+              <circle cx="19" cy="20" r="10" />
+              <circle cx="16" cy="18.5" r="0.9" fill="#94a3b8" />
+              <circle cx="22" cy="18.5" r="0.9" fill="#94a3b8" />
+              <ellipse cx="19" cy="22.5" rx="3.2" ry="2.2" />
+            </g>
+
+            {/* Sketch 4: Toy Car */}
+            <g transform="translate(20, 108)" stroke="#94a3b8" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.35">
+              <path d="M6 22 H34 L31 14 H24 L20 9 H11 L8 14 Z" />
+              <circle cx="13" cy="24" r="3.5" />
+              <circle cx="27" cy="24" r="3.5" />
+            </g>
+
+            {/* Sketch 5: Small Star & Toy Ball accents */}
+            <g transform="translate(76, 78)" stroke="#cbd5e1" strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.55">
+              <path d="M10 2 L12.2 7.2 L17.8 7.7 L13.5 11.4 L14.8 17 L10 14 L5.2 17 L6.5 11.4 L2.2 7.7 L7.8 7.2 Z" />
+            </g>
+            <g transform="translate(150, 82)" stroke="#cbd5e1" strokeWidth="1.3" fill="none" opacity="0.55">
+              <circle cx="10" cy="10" r="7" />
+              <path d="M4 7 Q10 11 16 7" />
+              <path d="M4 13 Q10 9 16 13" />
+            </g>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#bunny-toys-sketch-pattern)" />
+      </svg>
+    </div>
+  );
+}
+
+const emptySubscribe = () => () => {};
 
 export default function AttendancePage() {
-  // Mount state to eliminate browser extension hydration mismatches
-  const [mounted, setMounted] = useState(false);
+  // Mount state via useSyncExternalStore to avoid hydration mismatches cleanly
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
-  // Dynamic projects & staff options from Admin Site Config
-  const [projectOptions, setProjectOptions] = useState<string[]>(DEFAULT_PROJECTS);
-  const [staffOptions, setStaffOptions] = useState<string[]>(DEFAULT_STAFF);
-
-  // Selection states - initialized empty so user must explicitly choose
-  const [selectedProject, setSelectedProject] = useState('');
-  const [customProject, setCustomProject] = useState('');
+  // Employee selection state (initialized empty so worker taps their photo)
   const [selectedEmployee, setSelectedEmployee] = useState('');
-  const [customEmployee, setCustomEmployee] = useState('');
-
-  // Fetch live site config from admin on mount
-  useEffect(() => {
-    fetch('/api/site-config')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) {
-          if (Array.isArray(data.projects) && data.projects.length) {
-            setProjectOptions(data.projects);
-          }
-          if (Array.isArray(data.staff) && data.staff.length) {
-            setStaffOptions(data.staff.map((s: { name?: string } | string) => (typeof s === 'string' ? s : s.name || '')));
-          }
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   // Punch Mode: PUNCH_IN vs PUNCH_OUT (Auto-detects afternoon as PUNCH_OUT)
   const [punchType, setPunchType] = useState<'PUNCH_IN' | 'PUNCH_OUT'>(() => {
@@ -82,27 +146,16 @@ export default function AttendancePage() {
     punchType: string;
     photoUrl: string;
     employeeName: string;
-    projectName: string;
   } | null>(null);
-
-  // Daily Site Task Documentation Modal States
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-  const [taskModalMode, setTaskModalMode] = useState<'MORNING' | 'EVENING'>('MORNING');
-  const [isTaskSubmitted, setIsTaskSubmitted] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Effective project & employee names
-  const effectiveProject = selectedProject === 'Other / Custom Site' ? (customProject || '') : selectedProject;
-  const effectiveEmployee = selectedEmployee === 'Other / Enter Name' ? customEmployee : selectedEmployee;
-
   // Real-time Clock (Strictly Asia/Kolkata Indian Time)
   const [currentTimeStr, setCurrentTimeStr] = useState('');
 
   useEffect(() => {
-    setMounted(true);
     const updateTime = () => {
       const now = new Date();
       setCurrentTimeStr(
@@ -115,9 +168,12 @@ export default function AttendancePage() {
         })
       );
     };
-    updateTime();
+    const initialTimer = setTimeout(updateTime, 0);
     const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(interval);
+    };
   }, []);
 
   // Watermark Stamper Function & Smart Image Compressor
@@ -156,8 +212,6 @@ export default function AttendancePage() {
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
         ctx.fillRect(0, canvas.height - barHeight, canvas.width, barHeight);
 
-        // Text details
-        ctx.fillStyle = '#ffffff';
         // Text details (Guaranteed Indian Standard Time)
         ctx.fillStyle = '#ffffff';
         ctx.font = `bold ${Math.round(canvas.width * 0.035)}px sans-serif`;
@@ -177,17 +231,17 @@ export default function AttendancePage() {
         });
         const punchLabel = punchType === 'PUNCH_IN' ? 'PUNCH IN (ENTRY)' : 'PUNCH OUT (EXIT)';
 
-        ctx.fillText(`SIKHO BUSINESS • ${punchLabel}`, 18, canvas.height - barHeight + 24);
+        ctx.fillText(`BUNNY TOYS • ${punchLabel}`, 18, canvas.height - barHeight + 24);
 
         ctx.font = `${Math.round(canvas.width * 0.026)}px sans-serif`;
         ctx.fillStyle = '#cbd5e1';
         ctx.fillText(
-          `${effectiveEmployee || 'Staff'} | ${effectiveProject} | ${dateStr} ${timeStr}`,
+          `${selectedEmployee || 'Staff'} | Bunny Toys | ${dateStr} ${timeStr}`,
           18,
           canvas.height - 12
         );
 
-        // Export at quality 0.78 for fast 150KB upload
+        // Export at quality 0.78 for fast upload
         resolve(canvas.toDataURL('image/jpeg', 0.78));
       };
       img.onerror = () => resolve(imageSrc);
@@ -197,18 +251,16 @@ export default function AttendancePage() {
 
   // Open Camera Handler: Direct in-page front camera launch
   const handleOpenFrontCamera = async (overrideFacingMode?: 'user' | 'environment') => {
-    // 0. Project and Employee Selection Validation
-    if (!effectiveProject) {
-      toast.error('Kripya pehle 1. Project / Site select karein!');
-      return;
-    }
-    if (!effectiveEmployee) {
-      toast.error('Kripya pehle 2. Apna Naam select karein!');
+    if (!selectedEmployee) {
+      toast.error('Kripya pehle 1. Apni Photo / Naam select karein!');
       return;
     }
 
     const mode = overrideFacingMode || facingMode;
-    const hasMediaDevices = typeof navigator !== 'undefined' && !!navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function';
+    const hasMediaDevices =
+      typeof navigator !== 'undefined' &&
+      !!navigator.mediaDevices &&
+      typeof navigator.mediaDevices.getUserMedia === 'function';
 
     if (hasMediaDevices) {
       try {
@@ -312,17 +364,12 @@ export default function AttendancePage() {
     };
   }, []);
 
-  const canPunch = !!effectiveEmployee && !!effectiveProject;
+  const canPunch = !!selectedEmployee;
 
   // Submit Final Punch
   const handleSubmitPunch = async () => {
-    if (!effectiveProject) {
-      toast.error('Kripya Project select karein.');
-      return;
-    }
-
-    if (!effectiveEmployee) {
-      toast.error('Kripya apna Naam select ya enter karein.');
+    if (!selectedEmployee) {
+      toast.error('Kripya pehle apna Naam / Photo select karein.');
       return;
     }
 
@@ -350,8 +397,8 @@ export default function AttendancePage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          employeeName: effectiveEmployee,
-          projectName: effectiveProject,
+          employeeName: selectedEmployee,
+          projectName: DEFAULT_PROJECT_NAME,
           punchType,
           photoBase64: capturedImage,
           clientTimeStr,
@@ -368,9 +415,7 @@ export default function AttendancePage() {
           punchType: res.record.punchType,
           photoUrl: res.record.photoUrl,
           employeeName: res.record.employeeName,
-          projectName: res.record.projectName,
         });
-        setTaskModalMode(res.record.punchType === 'PUNCH_IN' ? 'MORNING' : 'EVENING');
       } else {
         toast.error(res.message || 'Punch record nahi ho saka.', { id: toastId, duration: 6000 });
       }
@@ -382,24 +427,22 @@ export default function AttendancePage() {
   };
 
   const resetFormForNext = () => {
-    setSelectedProject('');
-    setCustomProject('');
     setSelectedEmployee('');
-    setCustomEmployee('');
     setCapturedImage(null);
     setSuccessRecord(null);
-    setIsTaskSubmitted(false);
     stopCameraStream();
   };
+
+  const selectedEmpAvatar = BUNNY_TOYS_EMPLOYEES.find((e) => e.name === successRecord?.employeeName)?.avatar;
 
   // SSR Loading Fallback to eliminate browser extension hydration mismatch
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 flex flex-col justify-center items-center font-sans">
-        <div className="max-w-md w-full text-center space-y-4">
-          <img src="/logo.jpg" alt="Sikho Business logo" className="w-12 h-12 rounded-2xl object-contain bg-white border border-slate-200 shrink-0" />
-          <h2 className="text-lg font-bold text-white">Sikho Business Attendance Portal</h2>
-          <p className="text-xs text-slate-400">Loading secure punch system...</p>
+      <div className="min-h-screen bg-[#f8fafc] text-slate-900 p-4 sm:p-6 flex flex-col justify-center items-center font-sans">
+        <div className="max-w-md w-full text-center space-y-3">
+          <BunnyToysLogo className="w-14 h-14 mx-auto" />
+          <h2 className="text-lg font-black tracking-tight text-slate-900">BUNNY TOYS Attendance</h2>
+          <p className="text-xs text-slate-500">Loading attendance portal...</p>
         </div>
       </div>
     );
@@ -408,9 +451,10 @@ export default function AttendancePage() {
   return (
     <div
       suppressHydrationWarning
-      className="min-h-screen bg-slate-950 text-slate-100 p-3 sm:p-6 flex flex-col justify-between selection:bg-indigo-500 selection:text-white font-sans"
+      className="relative min-h-screen bg-gradient-to-b from-amber-50/50 via-[#f8fafc] to-sky-50/60 text-slate-900 p-3 sm:p-6 flex flex-col justify-between selection:bg-indigo-600 selection:text-white font-sans"
     >
-      <Toaster position="top-center" />
+      {/* Toy Sketch Background Pattern */}
+      <ToySketchPattern />
 
       {/* Hidden Native Camera Input - Guaranteed to open front camera on Android & iOS */}
       <input
@@ -423,286 +467,140 @@ export default function AttendancePage() {
       />
 
       {/* Main Container */}
-      <div className="max-w-xl mx-auto w-full">
+      <div className="relative z-10 max-w-xl mx-auto w-full">
         {/* Top Header Card */}
-        <header className="mb-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <header className="mb-4 bg-white/95 backdrop-blur-sm border border-slate-200/90 rounded-2xl p-4 shadow-md shadow-slate-200/60">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <img src="/logo.jpg" alt="Sikho Business logo" className="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 shrink-0" />
-              <div>
-                <h1 className="text-base sm:text-lg font-bold text-white flex items-center gap-1.5">
-                  Sikho Business <span className="text-[10px] bg-indigo-500/30 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-400/20 font-semibold">Site Tracker</span>
+            <div className="flex items-center gap-3 min-w-0">
+              <BunnyToysLogo className="w-11 h-11" />
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-2 flex-wrap">
+                  <span>BUNNY TOYS</span>
+                  <span className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200 font-bold uppercase tracking-wide">
+                    Attendance
+                  </span>
                 </h1>
-                <p className="text-xs text-slate-400">Smart Face Verified Attendance</p>
+                <p className="text-xs text-slate-500 font-medium">Smart Photo &amp; Selfie Attendance</p>
               </div>
             </div>
 
             {/* Live Clock Badge */}
-            <div className="text-right">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-emerald-400 text-xs font-mono font-bold">
-                <Clock className="w-3.5 h-3.5 animate-pulse text-emerald-400" />
+            <div className="text-right shrink-0">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-mono font-bold">
+                <Clock className="w-3.5 h-3.5 animate-pulse text-emerald-600" />
                 {currentTimeStr || '--:--:--'}
               </div>
-              <p className="text-[10px] text-slate-500 mt-0.5">Live Server Time</p>
+              <p className="text-[10px] text-slate-400 mt-0.5 font-medium">Live Server Time</p>
             </div>
           </div>
 
           {/* Status strip */}
-          <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-            <span className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Direct Face Punch Active
+          <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Direct Face Punch Active
             </span>
-            <span className="text-[11px] text-slate-500 font-medium">
-              Sikho Business Site System
+            <span className="text-[11px] text-slate-500 font-semibold">
+              BUNNY TOYS Staff Portal
             </span>
           </div>
         </header>
 
-        {/* Success View Screen */}
+        {/* Success View Screen (No work images upload step) */}
         {successRecord ? (
-          isTaskSubmitted ? (
-            /* ─── FINAL CELEBRATORY SCREEN WITH "GO TO HOME" BUTTON ─── */
-            <div className="bg-slate-900 border border-emerald-500/50 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6 animate-in fade-in zoom-in-95 duration-300">
-              <div className="w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-400 flex items-center justify-center mx-auto shadow-xl shadow-emerald-500/30">
-                <CheckCircle2 className="w-12 h-12 animate-pulse text-emerald-400" />
-              </div>
-
-              <div>
-                <span className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">
-                  🎉 Record Saved Successfully
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-white">
-                  हाजिरी और आज का काम दर्ज हो गया!
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-300 mt-1 font-medium">
-                  {successRecord.employeeName} &bull; {successRecord.projectName}
-                </p>
-              </div>
-
-              {/* Photo & Punch Details */}
-              <div className="relative max-w-xs mx-auto rounded-2xl overflow-hidden border-2 border-emerald-400/50 shadow-xl bg-black">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={successRecord.photoUrl}
-                  alt="Punch Verification"
-                  className="w-full h-auto object-cover max-h-56"
-                />
-                <div className="absolute top-2 right-2 px-2 py-0.5 bg-black/75 backdrop-blur-md rounded-md text-[10px] text-emerald-400 font-mono font-bold flex items-center gap-1 border border-emerald-500/30">
-                  <ShieldCheck className="w-3 h-3" /> VERIFIED
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 text-left bg-black/40 rounded-xl p-3.5 border border-slate-800 text-xs">
-                <div>
-                  <p className="text-slate-400 text-[10px] uppercase font-semibold">Punch Type</p>
-                  <p className="text-emerald-400 font-bold">
-                    {successRecord.punchType === 'PUNCH_IN' ? '🟢 Morning Punch In' : '🔴 Evening Punch Out'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-slate-400 text-[10px] uppercase font-semibold">Recorded Time</p>
-                  <p className="text-white font-mono font-bold">{successRecord.time}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400 text-[10px] uppercase font-semibold">Recorded Date</p>
-                  <p className="text-white font-bold">{successRecord.date}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400 text-[10px] uppercase font-semibold">Status</p>
-                  <p className="text-emerald-400 font-semibold">Verified & Approved</p>
-                </div>
-              </div>
-
-              {/* ACTION BUTTONS: RETURN TO ATTENDANCE PUNCH & VIEW LEDGER */}
-              <div className="space-y-3 pt-2">
-                <button
-                  type="button"
-                  onClick={resetFormForNext}
-                  className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:brightness-110 active:scale-[0.99] transition-all font-black text-sm sm:text-base text-white shadow-xl shadow-emerald-500/30 flex items-center justify-center gap-2.5 cursor-pointer border border-emerald-400/40"
-                >
-                  <RotateCcw className="w-5 h-5" />
-                  <span>🏠 Go to Home (पंच पेज पर वापस आएं)</span>
-                </button>
-
-                <Link
-                  href="/site-report"
-                  className="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer border border-slate-700"
-                >
-                  <ExternalLink className="w-4 h-4 text-indigo-400" />
-                  <span>📋 View Attendance Ledger (हाजिरी रिकॉर्ड देखें)</span>
-                </Link>
-              </div>
+          <div className="bg-white/95 backdrop-blur-sm border-2 border-emerald-200 rounded-3xl p-6 sm:p-8 shadow-xl shadow-emerald-900/5 text-center space-y-5">
+            <div className="w-20 h-20 rounded-full bg-emerald-100 border-2 border-emerald-400 text-emerald-600 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/15">
+              <CheckCircle2 className="w-12 h-12 text-emerald-600" />
             </div>
-          ) : (
-            /* ─── INTERMEDIATE STEP 2: TODAY'S SITE WORK PLAN ─── */
-            <div className="bg-slate-900 border border-emerald-500/40 rounded-3xl p-6 shadow-2xl text-center">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-400 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-emerald-500/20">
-                <CheckCircle2 className="w-10 h-10 animate-bounce" />
-              </div>
 
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">
-                {successRecord.punchType === 'PUNCH_IN' ? '🟢 Morning Punch In Successful' : '🔴 Evening Punch Out Successful'}
+            <div>
+              <span className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 mb-2">
+                {successRecord.punchType === 'PUNCH_IN' ? '🟢 Morning Punch In Saved' : '🔴 Evening Punch Out Saved'}
               </span>
-
-              <h2 className="text-2xl font-black text-white">{successRecord.employeeName}</h2>
-              <p className="text-sm text-slate-300 font-medium">{successRecord.projectName}</p>
-
-              {/* Photo preview */}
-              <div className="my-5 relative max-w-xs mx-auto rounded-2xl overflow-hidden border-2 border-emerald-400/40 shadow-xl bg-black">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={successRecord.photoUrl}
-                  alt="Punch Verification"
-                  className="w-full h-auto object-cover"
-                />
-                <div className="absolute top-2 right-2 px-2 py-1 bg-black/70 backdrop-blur-md rounded-md text-[10px] text-emerald-400 font-mono font-bold flex items-center gap-1 border border-emerald-500/30">
-                  <ShieldCheck className="w-3 h-3" /> VERIFIED
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 text-left bg-black/40 rounded-xl p-3 border border-slate-800 mb-6 text-xs">
-                <div>
-                  <p className="text-slate-400 text-[10px] uppercase font-semibold">Recorded Time</p>
-                  <p className="text-white font-mono font-bold text-sm">{successRecord.time}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400 text-[10px] uppercase font-semibold">Recorded Date</p>
-                  <p className="text-white font-bold">{successRecord.date}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400 text-[10px] uppercase font-semibold">Verification</p>
-                  <p className="text-emerald-400 font-semibold">Photo Verified</p>
-                </div>
-                <div>
-                  <p className="text-slate-400 text-[10px] uppercase font-semibold">Status</p>
-                  <p className="text-emerald-400 font-semibold">Approved</p>
-                </div>
-              </div>
-
-              {/* STEP 2: TODAY'S SITE WORK PLAN & BACK-CAMERA PROOF */}
-              <div className="mb-2 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-950/80 via-slate-900 to-slate-950 border-2 border-indigo-500/50 shadow-xl text-left">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-indigo-500/30 text-indigo-300 flex items-center justify-center font-black text-xs border border-indigo-400/30">
-                      2
-                    </span>
-                    <h3 className="font-extrabold text-sm sm:text-base text-white">
-                      {successRecord.punchType === 'PUNCH_IN'
-                        ? "Today's Site Tasks & Photos (आज का काम)"
-                        : 'Evening Work Completion Proof (शाम का काम)'}
-                    </h3>
-                  </div>
-                  <span className="text-[10px] font-bold text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-500/30">
-                    Step 2
-                  </span>
-                </div>
-
-                <p className="text-xs text-slate-300 mb-3.5 leading-relaxed">
-                  {successRecord.punchType === 'PUNCH_IN'
-                    ? 'Aaj aap site par kya kya kaam karwayenge?'
-                    : 'Shaam tak site par kitna kaam hua?'}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTaskModalMode(successRecord.punchType === 'PUNCH_IN' ? 'MORNING' : 'EVENING');
-                    setIsTaskModalOpen(true);
-                  }}
-                  className={`w-full py-3.5 px-4 rounded-xl font-black text-xs sm:text-sm text-white shadow-xl flex items-center justify-center gap-2.5 cursor-pointer transition-all active:scale-[0.99] ${
-                    successRecord.punchType === 'PUNCH_IN'
-                      ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:brightness-110 shadow-orange-500/30 border border-amber-400/40'
-                      : 'bg-gradient-to-r from-indigo-600 via-emerald-600 to-teal-600 hover:brightness-110 shadow-emerald-600/30 border border-emerald-400/40'
-                  }`}
-                >
-                  <Camera className="w-5 h-5 animate-pulse" />
-                  <span>
-                    {successRecord.punchType === 'PUNCH_IN'
-                      ? "📸 Add Today's Task"
-                      : '📸 Upload Evening Proof'}
-                  </span>
-                </button>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+                हाजिरी दर्ज हो गई!
+              </h2>
+              <div className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
+                {selectedEmpAvatar && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={selectedEmpAvatar}
+                    alt={successRecord.employeeName}
+                    className="w-6 h-6 rounded-lg object-cover border border-slate-200"
+                  />
+                )}
+                <span className="text-sm font-bold text-slate-800">{successRecord.employeeName}</span>
+                <span className="text-slate-300">&bull;</span>
+                <span className="text-xs font-bold text-amber-700">BUNNY TOYS</span>
               </div>
             </div>
-          )
+
+            {/* Photo & Punch Details */}
+            <div className="relative max-w-xs mx-auto rounded-2xl overflow-hidden border-2 border-emerald-300 shadow-lg bg-slate-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={successRecord.photoUrl}
+                alt="Punch Verification"
+                className="w-full h-auto object-cover max-h-60"
+              />
+              <div className="absolute top-2 right-2 px-2 py-0.5 bg-white/90 backdrop-blur-md rounded-md text-[10px] text-emerald-700 font-mono font-bold flex items-center gap-1 border border-emerald-200 shadow-xs">
+                <ShieldCheck className="w-3 h-3 text-emerald-600" /> VERIFIED
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-left bg-slate-50 rounded-2xl p-4 border border-slate-200 text-xs">
+              <div>
+                <p className="text-slate-500 text-[10px] uppercase font-bold">Punch Type</p>
+                <p className={`font-bold mt-0.5 ${successRecord.punchType === 'PUNCH_IN' ? 'text-emerald-700' : 'text-rose-700'}`}>
+                  {successRecord.punchType === 'PUNCH_IN' ? '🟢 Morning Punch In' : '🔴 Evening Punch Out'}
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-500 text-[10px] uppercase font-bold">Recorded Time</p>
+                <p className="text-slate-900 font-mono font-bold mt-0.5">{successRecord.time}</p>
+              </div>
+              <div>
+                <p className="text-slate-500 text-[10px] uppercase font-bold">Recorded Date</p>
+                <p className="text-slate-900 font-bold mt-0.5">{successRecord.date}</p>
+              </div>
+              <div>
+                <p className="text-slate-500 text-[10px] uppercase font-bold">Status</p>
+                <p className="text-emerald-700 font-bold mt-0.5">Verified &amp; Saved</p>
+              </div>
+            </div>
+
+            {/* Return Button */}
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={resetFormForNext}
+                className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:brightness-105 active:scale-[0.99] transition-all font-black text-sm sm:text-base text-white shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 cursor-pointer"
+              >
+                <RotateCcw className="w-5 h-5" />
+                <span>🏠 Go to Home (पंच पेज पर वापस आएं)</span>
+              </button>
+            </div>
+          </div>
         ) : (
           /* Normal Punch Form */
           <div className="space-y-4">
-            {/* Form Card */}
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
-              {/* Step 1: Project Selection */}
+            <div className="bg-white/95 backdrop-blur-sm border border-slate-200/90 rounded-3xl p-4 sm:p-6 shadow-lg shadow-slate-200/60 space-y-5">
+              {/* Step 1: Visual 12-Employee Grid Dropdown */}
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-                  1. Project / Site Select Karein <span className="text-rose-400">*</span>
+                <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                  1. Staff / Apna Naam Select Karein <span className="text-rose-500">*</span>
                 </label>
-                <select
-                  suppressHydrationWarning
-                  value={selectedProject}
-                  onChange={(e) => setSelectedProject(e.target.value)}
-                  className={`w-full bg-slate-950 border rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-colors ${
-                    selectedProject ? 'text-white border-slate-700' : 'text-slate-400 border-indigo-500/50'
-                  }`}
-                >
-                  <option value="" disabled className="text-slate-500 bg-slate-950">
-                    -- Project / Site Select Karein --
-                  </option>
-                  {projectOptions.map((proj) => (
-                    <option key={proj} value={proj} className="bg-slate-950 text-white">
-                      {proj}
-                    </option>
-                  ))}
-                </select>
-                {selectedProject === 'Other / Custom Site' && (
-                  <input
-                    suppressHydrationWarning
-                    type="text"
-                    value={customProject}
-                    onChange={(e) => setCustomProject(e.target.value)}
-                    placeholder="Site ka naam yahan likhein (e.g. Plot No 45)"
-                    className="mt-2 w-full bg-slate-950 border border-indigo-500/50 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                )}
-              </div>
-
-              {/* Step 2: Employee Selection */}
-              <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-                  2. Staff / Apna Naam Select Karein <span className="text-rose-400">*</span>
-                </label>
-                <select
-                  suppressHydrationWarning
+                <EmployeeGridSelect
+                  employees={BUNNY_TOYS_EMPLOYEES}
                   value={selectedEmployee}
-                  onChange={(e) => setSelectedEmployee(e.target.value)}
-                  className={`w-full bg-slate-950 border rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-colors ${
-                    selectedEmployee ? 'text-white border-slate-700' : 'text-slate-400 border-indigo-500/50'
-                  }`}
-                >
-                  <option value="" disabled className="text-slate-500 bg-slate-950">
-                    -- Staff / Apna Naam Select Karein --
-                  </option>
-                  {staffOptions.map((staff) => (
-                    <option key={staff} value={staff} className="bg-slate-950 text-white">
-                      {staff}
-                    </option>
-                  ))}
-                </select>
-
-                {selectedEmployee === 'Other / Enter Name' && (
-                  <input
-                    suppressHydrationWarning
-                    type="text"
-                    value={customEmployee}
-                    onChange={(e) => setCustomEmployee(e.target.value)}
-                    placeholder="Apna poora naam likhein..."
-                    className="mt-2 w-full bg-slate-950 border border-indigo-500/50 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                )}
+                  onChange={(name) => setSelectedEmployee(name)}
+                  placeholder="-- Apni Photo / Naam Select Karein --"
+                />
               </div>
 
-              {/* Step 3: Punch In vs Punch Out Selection */}
+              {/* Step 2: Punch In vs Punch Out Selection */}
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                  3. Punch Type Chunein <span className="text-rose-400">*</span>
+                <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                  2. Punch Type Chunein <span className="text-rose-500">*</span>
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <button
@@ -711,13 +609,13 @@ export default function AttendancePage() {
                       setPunchType('PUNCH_IN');
                       setCapturedImage(null);
                     }}
-                    className={`py-3.5 px-3 rounded-2xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[48px] ${
+                    className={`py-3.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[48px] ${
                       punchType === 'PUNCH_IN'
-                        ? 'bg-emerald-600 text-white border-emerald-400 shadow-lg shadow-emerald-600/30 ring-2 ring-emerald-500/40'
-                        : 'bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-700'
+                        ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/25 ring-2 ring-emerald-500/20'
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
                     }`}
                   >
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
+                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${punchType === 'PUNCH_IN' ? 'bg-white' : 'bg-emerald-500'}`} />
                     <span>Punch In (Morning)</span>
                   </button>
 
@@ -727,64 +625,68 @@ export default function AttendancePage() {
                       setPunchType('PUNCH_OUT');
                       setCapturedImage(null);
                     }}
-                    className={`py-3.5 px-3 rounded-2xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[48px] ${
+                    className={`py-3.5 px-3 rounded-2xl border-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[48px] ${
                       punchType === 'PUNCH_OUT'
-                        ? 'bg-rose-600 text-white border-rose-400 shadow-lg shadow-rose-600/30 ring-2 ring-rose-500/40'
-                        : 'bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-700'
+                        ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-600/25 ring-2 ring-rose-500/20'
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
                     }`}
                   >
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0" />
+                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${punchType === 'PUNCH_OUT' ? 'bg-white' : 'bg-rose-500'}`} />
                     <span>Punch Out (Evening)</span>
                   </button>
                 </div>
               </div>
 
-              {/* Step 4: Live Selfie Camera Viewfinder (Direct Camera Only, No Gallery) */}
-              <div className="pt-2">
-                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center justify-between">
-                  <span>4. Live Selfie Verification <span className="text-rose-400">*</span></span>
-                  <span className="text-[11px] text-amber-300 font-normal">📸 Front Camera Only (No Gallery)</span>
+              {/* Step 3: Live Selfie Camera Viewfinder (Direct Camera Only, No Gallery) */}
+              <div className="pt-1">
+                <label className="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2 flex items-center justify-between gap-2 flex-wrap">
+                  <span>
+                    3. Live Selfie Verification <span className="text-rose-500">*</span>
+                  </span>
+                  <span className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-semibold normal-case">
+                    📸 Front Camera Only
+                  </span>
                 </label>
 
                 {/* If photo captured already */}
                 {capturedImage ? (
-                  <div className="relative rounded-2xl overflow-hidden border-2 border-emerald-500/60 shadow-xl bg-black max-w-sm mx-auto">
+                  <div className="relative rounded-2xl overflow-hidden border-2 border-emerald-400 shadow-md bg-slate-100 max-w-sm mx-auto">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={capturedImage} alt="Selfie Snapshot" className="w-full h-auto object-cover" />
-                    <div className="absolute top-3 left-3 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-md text-xs font-mono text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Photo Verified
+                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-md text-xs font-mono font-bold text-emerald-700 border border-emerald-200 flex items-center gap-1.5 shadow-xs">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Photo Verified
                     </div>
                     <button
                       type="button"
                       onClick={() => handleOpenFrontCamera()}
-                      className="absolute bottom-3 right-3 bg-slate-900/90 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold border border-white/20 shadow-md flex items-center gap-1.5 cursor-pointer"
+                      className="absolute bottom-3 right-3 bg-white/95 hover:bg-white text-slate-800 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 shadow-md flex items-center gap-1.5 cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" /> Retake Selfie
                     </button>
                   </div>
                 ) : cameraActive ? (
                   /* Active Live Camera Stream */
-                  <div className="relative rounded-2xl overflow-hidden border-2 border-indigo-500/60 shadow-2xl bg-black max-w-sm mx-auto">
+                  <div className="relative rounded-2xl overflow-hidden border-2 border-indigo-500 shadow-xl bg-slate-900 max-w-sm mx-auto">
                     <video
                       ref={videoRef}
                       playsInline
                       muted
                       autoPlay
-                      {...({ 'webkit-playsinline': 'true' } as any)}
+                      {...({ 'webkit-playsinline': 'true' } as Record<string, string>)}
                       className={`w-full aspect-square object-cover ${facingMode === 'user' ? 'scale-x-[-1]' : ''}`}
                     />
 
                     {/* Biometric Face Guide Overlay */}
                     <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                      <div className="w-56 h-64 border-2 border-dashed border-white/40 rounded-full animate-pulse flex items-end justify-center pb-4">
-                        <span className="text-[11px] text-white/80 bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-xs font-medium">
+                      <div className="w-56 h-64 border-2 border-dashed border-white/50 rounded-full flex items-end justify-center pb-4">
+                        <span className="text-[11px] text-white bg-slate-900/70 px-2.5 py-0.5 rounded-full backdrop-blur-xs font-medium">
                           Chehra circle ke beech mein rakhein
                         </span>
                       </div>
                     </div>
 
                     {/* Live Badge */}
-                    <div className="absolute top-3 left-3 bg-red-600/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-bold text-white flex items-center gap-1.5 shadow-lg">
+                    <div className="absolute top-3 left-3 bg-red-600/95 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-bold text-white flex items-center gap-1.5 shadow-lg">
                       <span className="w-2 h-2 rounded-full bg-white animate-ping" /> LIVE CAMERA
                     </div>
 
@@ -797,7 +699,7 @@ export default function AttendancePage() {
                         handleOpenFrontCamera(next);
                       }}
                       title="Switch Front/Back Camera"
-                      className="absolute top-3 right-3 bg-black/60 hover:bg-black/80 text-white p-2 rounded-full border border-white/20 backdrop-blur-md cursor-pointer transition-all"
+                      className="absolute top-3 right-3 bg-slate-900/70 hover:bg-slate-900 text-white p-2 rounded-full border border-white/25 backdrop-blur-md cursor-pointer transition-all"
                     >
                       <SwitchCamera className="w-4 h-4" />
                     </button>
@@ -807,7 +709,7 @@ export default function AttendancePage() {
                       <button
                         type="button"
                         onClick={stopCameraStream}
-                        className="bg-slate-800/80 hover:bg-slate-700 text-white text-xs px-3 py-2 rounded-xl border border-white/10 cursor-pointer"
+                        className="bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl border border-white/20 cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -824,38 +726,38 @@ export default function AttendancePage() {
                   </div>
                 ) : (
                   /* Initial State: Button to Open Camera */
-                  <div className="text-center p-6 border-2 border-dashed border-slate-700 rounded-2xl bg-slate-950/60 hover:bg-slate-950 transition-all">
-                    <div className="w-14 h-14 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto mb-3 border border-indigo-500/30 shadow-lg shadow-indigo-500/10">
+                  <div className="text-center p-6 border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50/80 hover:bg-slate-50 hover:border-indigo-300 transition-all">
+                    <div className="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3 border border-indigo-200 shadow-xs">
                       <Camera className="w-7 h-7" />
                     </div>
-                    <p className="text-sm font-semibold text-white mb-1">Live Selfie Camera Kholein</p>
-                    <p className="text-xs text-slate-400 max-w-xs mx-auto mb-4">
+                    <p className="text-sm font-bold text-slate-900 mb-1">Live Selfie Camera Kholein</p>
+                    <p className="text-xs text-slate-500 max-w-xs mx-auto mb-4">
                       Direct front camera open hoga. Apni saaf selfie photo lein.
                     </p>
                     <button
                       type="button"
                       onClick={() => handleOpenFrontCamera()}
-                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all cursor-pointer min-h-[48px]"
+                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-indigo-600/25 transition-all cursor-pointer min-h-[48px]"
                     >
                       <Camera className="w-4 h-4" />
-                      <span>Open Camera & Click Selfie</span>
+                      <span>Open Camera &amp; Click Selfie</span>
                     </button>
                   </div>
                 )}
               </div>
 
               {/* Submit Final Attendance Button */}
-              <div className="pt-2">
+              <div className="pt-1">
                 <button
                   type="button"
                   disabled={!canPunch || !capturedImage || isSubmitting}
                   onClick={handleSubmitPunch}
-                  className={`w-full py-4 px-6 rounded-2xl font-bold text-base shadow-xl transition-all flex items-center justify-center gap-2 min-h-[52px] cursor-pointer ${
+                  className={`w-full py-4 px-6 rounded-2xl font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2 min-h-[52px] cursor-pointer ${
                     !canPunch || !capturedImage
-                      ? 'bg-slate-800 text-slate-500 border border-slate-700/50 cursor-not-allowed shadow-none'
+                      ? 'bg-slate-200 text-slate-400 border border-slate-200 cursor-not-allowed shadow-none'
                       : punchType === 'PUNCH_IN'
-                      ? 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-emerald-600/30 active:scale-[0.99]'
-                      : 'bg-gradient-to-r from-rose-600 via-rose-500 to-orange-500 hover:from-rose-500 hover:to-orange-400 text-white shadow-rose-600/30 active:scale-[0.99]'
+                      ? 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:brightness-105 text-white shadow-emerald-600/25 active:scale-[0.99]'
+                      : 'bg-gradient-to-r from-rose-600 via-rose-500 to-orange-500 hover:brightness-105 text-white shadow-rose-600/25 active:scale-[0.99]'
                   }`}
                 >
                   {isSubmitting ? (
@@ -866,7 +768,7 @@ export default function AttendancePage() {
                     <>
                       <Sparkles className="w-5 h-5" />
                       <span>
-                        Confirm & Upload {punchType === 'PUNCH_IN' ? 'Punch In (Morning)' : 'Punch Out (Evening)'}
+                        Confirm &amp; Upload {punchType === 'PUNCH_IN' ? 'Punch In (Morning)' : 'Punch Out (Evening)'}
                       </span>
                     </>
                   )}
@@ -874,15 +776,9 @@ export default function AttendancePage() {
 
                 {/* Validation hint if locked */}
                 {!canPunch && (
-                  <p className="text-center text-xs text-amber-300/80 mt-2 flex items-center justify-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    {!effectiveProject
-                      ? 'Pehle 1. Site / Project select karein.'
-                      : !effectiveEmployee
-                      ? 'Pehle 2. Apna naam select karein.'
-                      : !capturedImage
-                      ? 'Camera se selfie photo lein.'
-                      : 'Form details poori bharein.'}
+                  <p className="text-center text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-3 flex items-center justify-center gap-1.5 font-medium">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                    Pehle 1. Apni Photo / Naam select karein.
                   </p>
                 )}
               </div>
@@ -891,31 +787,10 @@ export default function AttendancePage() {
         )}
 
         {/* Footer info */}
-        <footer className="mt-6 text-center text-xs text-slate-500 pb-4">
-          <p>Sikho Business Construction Management System &copy; 2026</p>
+        <footer className="mt-6 text-center text-xs text-slate-500 pb-4 font-medium">
+          <p>BUNNY TOYS Staff Attendance System &copy; 2026</p>
         </footer>
       </div>
-
-      {/* Daily Site Tasks Live Back-Camera Capture Modal */}
-      {successRecord && (
-        <SiteTaskCaptureModal
-          isOpen={isTaskModalOpen}
-          onClose={() => setIsTaskModalOpen(false)}
-          mode={taskModalMode}
-          employeeName={successRecord.employeeName}
-          projectName={successRecord.projectName}
-          formattedDate={successRecord.date}
-          onSuccess={() => {
-            setIsTaskModalOpen(false);
-            setIsTaskSubmitted(true);
-            toast.success(
-              taskModalMode === 'MORNING'
-                ? 'Subah ka task plan aur photos safalta-purvak save ho gaye!'
-                : 'Shaam ka kaam proof aur photos safalta-purvak save ho gaye!'
-            );
-          }}
-        />
-      )}
     </div>
   );
 }
