@@ -4,7 +4,7 @@ import type { Product } from '../data/products';
 import { savingsPct } from '../data/products';
 import { getCategory } from '../data/categories';
 import { inr } from '../config';
-import { ProductMockup } from './Mockups';
+import { ProductVisual } from './Covers';
 
 export function PriceTag({ p, big = false }: { p: Product; big?: boolean }) {
   const pct = savingsPct(p);
@@ -21,7 +21,7 @@ export default function ProductCard({ p }: { p: Product }) {
   const cat = getCategory(p.category);
   return (
     <Link href={`/product/${p.slug}`} className="st-card hoverable group flex h-full flex-col overflow-hidden">
-      <ProductMockup type={p.mockupType} title={p.title} accent={cat?.accent} badge={p.badge} className="!rounded-none" />
+      <ProductVisual p={p} className="!rounded-none" />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <p className="text-xs font-bold uppercase tracking-wider" style={{ color: cat?.accent }}>{cat?.name}</p>
         <h3 className="text-base font-extrabold leading-snug">{p.title}</h3>

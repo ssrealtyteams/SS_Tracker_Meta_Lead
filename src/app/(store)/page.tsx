@@ -4,7 +4,7 @@ import { ArrowRight, Download, QrCode, ShieldCheck, Smartphone, Zap } from 'luci
 import { CATEGORIES } from '@/store/data/categories';
 import { PRODUCTS, productsByCategory } from '@/store/data/products';
 import { TESTIMONIALS } from '@/store/data/testimonials';
-import { BundleBoxMockup } from '@/store/components/Mockups';
+import { ProductVisual } from '@/store/components/Covers';
 import ProductCard, { PriceTag } from '@/store/components/ProductCard';
 import CategoryIcon from '@/store/components/CategoryIcon';
 import FaqList, { faqJsonLd } from '@/store/components/Faq';
@@ -34,17 +34,17 @@ export default function HomePage() {
 
       <section className="st-section !pb-8">
         <div className="st-container">
-          <div className="st-frame grid items-center gap-8 p-6 md:grid-cols-2 md:p-12">
+          <div className="st-frame dark grid items-center gap-8 p-6 md:grid-cols-2 md:p-12">
             <div className="relative z-10">
               <span className="st-eyebrow">Instant download · UPI payment</span>
-              <h1 className="st-h1 mt-4">Business ka kaam <span style={{ color: 'var(--st-primary)' }}>aasan</span> banao — ready templates se</h1>
+              <h1 className="st-h1 mt-4">Business ka kaam <span style={{ color: '#fcd34d' }}>aasan</span> banao — ready templates se</h1>
               <p className="st-lead mt-4">GST bill, udhaar khata, festival posters, WhatsApp scripts, project report aur courses — sab Hinglish mein, sab editable. Pay karo, 1 minute mein download.</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/products" className="st-btn">Browse products <ArrowRight size={18} /></Link>
+                <Link href="/products" className="st-btn accent">Browse products <ArrowRight size={18} /></Link>
                 <Link href={`/product/${featured.slug}`} className="st-btn outline">All-in-One Bundle</Link>
               </div>
             </div>
-            <div className="relative z-10"><BundleBoxMockup title={featured.title} badge="Best Value" className="!bg-white/60" /></div>
+            <div className="relative z-10"><ProductVisual p={featured} className="!bg-white/10 !bg-none" /></div>
           </div>
         </div>
       </section>
@@ -93,7 +93,7 @@ export default function HomePage() {
 
       <section className="st-section !pt-0">
         <div className="st-container">
-          <div className="st-frame grid items-center gap-6 p-6 md:grid-cols-2 md:p-10">
+          <div className="st-frame dark grid items-center gap-6 p-6 md:grid-cols-2 md:p-10">
             <div className="relative z-10">
               <span className="st-eyebrow">Featured bundle</span>
               <h2 className="st-h2 mt-3">{featured.title}</h2>
@@ -101,7 +101,7 @@ export default function HomePage() {
               <div className="my-4"><PriceTag p={featured} big /></div>
               <Link href={`/product/${featured.slug}`} className="st-btn accent">See what&apos;s inside <ArrowRight size={18} /></Link>
             </div>
-            <div className="relative z-10"><BundleBoxMockup title={featured.title} className="!bg-white/60" /></div>
+            <div className="relative z-10"><ProductVisual p={featured} className="!bg-white/10 !bg-none" /></div>
           </div>
         </div>
       </section>
@@ -127,7 +127,7 @@ export default function HomePage() {
       </section>
 
       <section className="st-section !pt-0">
-        <div className="st-container"><div className="st-frame p-8 text-center md:p-12">
+        <div className="st-container"><div className="st-frame dark p-8 text-center md:p-12">
           <div className="relative z-10"><h2 className="st-h2">Aaj hi apna business organised karein</h2><p className="st-lead mt-2">₹99 se shuru. Turant download.</p>
             <Link href="/products" className="st-btn accent mt-5">Products dekhein <ArrowRight size={18} /></Link></div>
         </div></div>

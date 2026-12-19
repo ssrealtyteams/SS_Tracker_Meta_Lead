@@ -61,3 +61,12 @@
 .st-float { animation: st-float 6s ease-in-out infinite; }
 @keyframes st-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .st-float { animation: none; } .st-card.hoverable:hover, .st-btn:hover { transform: none; } }
+
+/* Dark hero / CTA frames */
+.st-frame.dark { background: radial-gradient(circle at 85% 10%, #14b8a6 0%, transparent 45%), linear-gradient(135deg, #042f2e 0%, #0f766e 100%); border-color: #115e59; color: #fff; }
+.st-frame.dark::after { background: radial-gradient(closest-side, rgba(245,158,11,.25), transparent); }
+.st-frame.dark .st-lead { color: #ccfbf1; }
+.st-frame.dark .st-eyebrow { background: rgba(255,255,255,.14); color: #99f6e4; }
+.st-frame.dark .st-btn.outline { color: #fff; border-color: rgba(255,255,255,.6); }
+.st-frame.dark .st-btn.outline:hover { background: rgba(255,255,255,.12); }
+.st-frame.dark .st-price { color: #fff; } .st-frame.dark .st-mrp { color: #99f6e4; }

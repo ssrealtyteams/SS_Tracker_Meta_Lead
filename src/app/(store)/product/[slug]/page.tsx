@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { CheckCircle2, Download, ShieldCheck, Zap } from 'lucide-react';
 import { PRODUCTS, getProduct, productsByCategory } from '@/store/data/products';
 import { getCategory } from '@/store/data/categories';
-import { ProductMockup } from '@/store/components/Mockups';
+import { ProductVisual } from '@/store/components/Covers';
 import { PriceTag } from '@/store/components/ProductCard';
 import ProductCard from '@/store/components/ProductCard';
 import BuyButton from '@/store/components/BuyButton';
@@ -45,7 +45,7 @@ export default async function ProductPage({ params }: P) {
       <section className="st-section !pb-8">
         <div className="st-container grid gap-8 lg:grid-cols-2 lg:items-start">
           <div className="lg:sticky lg:top-24">
-            <ProductMockup type={p.mockupType} title={p.title} accent={cat?.accent} badge={p.badge} className="!aspect-[4/3] !rounded-3xl" />
+            <ProductVisual p={p} className="!rounded-3xl" />
             <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs font-bold text-[var(--st-muted)]">
               <div className="st-card p-2"><Zap className="mx-auto mb-1" size={18} color="#0f766e" />Instant delivery</div>
               <div className="st-card p-2"><ShieldCheck className="mx-auto mb-1" size={18} color="#0f766e" />Secure payment</div>
