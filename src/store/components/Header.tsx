@@ -28,7 +28,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/products" className="st-btn sm hidden sm:inline-flex"><ShoppingBag size={16} /> Buy Now</Link>
+          <div className="hidden sm:block"><Link href="/products" className="st-btn sm"><ShoppingBag size={16} /> Buy Now</Link></div>
           <details className="relative md:hidden">
             <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl border border-[var(--st-border)]" aria-label="Open menu"><Menu size={20} /></summary>
             <div className="st-card absolute right-0 top-12 w-72 p-2">

@@ -194,3 +194,29 @@ model MetaLead {
   @@index([createdAt])
   @@index([phone])
 }
+
+// ── SikhoBusiness digital store (additive; independent of the CRM tables above) ──
+model StoreOrder {
+  id               String    @id @default(cuid())
+  razorpayOrderId  String    @unique
+  paymentId        String?
+  productId        String
+  productTitle     String
+  name             String
+  email            String
+  phone            String
+  amount           Int       // paise
+  status           String    @default("created") // created | paid
+  downloadToken    String?   @unique
+  tokenExpiresAt   DateTime?
+  downloadCount    Int       @default(0)
+  renewals         Int       @default(0)
+  emailSentAt      DateTime?
+  whatsappSentAt   DateTime?
+  paidAt           DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([email])
+  @@index([phone])
+  @@map("store_orders")
+}
