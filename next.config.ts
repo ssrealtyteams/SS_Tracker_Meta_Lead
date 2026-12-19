@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
     '*.trycloudflare.com',
     '*.loca.lt',
   ],
+  // Internal pages must never appear in search results
+  async headers() {
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet' }];
+    return ['/admin/:path*', '/attendance/:path*', '/login', '/site-report/:path*'].map((source) => ({ source, headers: noindex }));
+  },
   experimental: {
     agentUpgrade: 'security',
     serverActions: {
