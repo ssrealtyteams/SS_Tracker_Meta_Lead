@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
     '*.loca.lt',
   ],
   experimental: {
+    agentUpgrade: 'security',
     serverActions: {
       bodySizeLimit: '10mb',
       allowedOrigins: ['*'],
