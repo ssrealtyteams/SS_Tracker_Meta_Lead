@@ -102,3 +102,19 @@ export function ProductVisual({ p, className }: { p: Product; className?: string
     </Stage>
   );
 }
+
+export function CoverStackOf({ items }: { items: Product[] }) { return <CoverStack items={items} />; }
+
+/** Large hero visual: fanned covers on a glow, with floating info chips. */
+export function HeroVisual({ items, chips }: { items: Product[]; chips: { icon: React.ReactNode; text: string; pos: string }[] }) {
+  return (
+    <div className="relative mx-auto w-full max-w-[34rem]" style={{ containerType: 'inline-size', aspectRatio: '1 / 0.92' }}>
+      <div className="absolute inset-[8%] rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(251,191,36,.35), rgba(20,184,166,.18) 60%, transparent)' }} />
+      <div className="absolute inset-[3%] rounded-[2rem] border border-white/15" style={{ background: 'linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.02))', backdropFilter: 'blur(2px)' }} />
+      <div className="absolute left-1/2 top-1/2" style={{ transform: 'translate(-50%, -52%) scale(1.42)' }}><div className="st-float"><CoverStack items={items} /></div></div>
+      {chips.map((c, i) => (
+        <div key={i} className={`absolute z-10 flex items-center gap-2 rounded-2xl bg-white px-3 py-2 text-xs font-extrabold text-slate-800 shadow-xl sm:text-sm ${c.pos}`} style={{ animation: `st-float ${5 + i}s ease-in-out infinite` }}>{c.icon}{c.text}</div>
+      ))}
+    </div>
+  );
+}

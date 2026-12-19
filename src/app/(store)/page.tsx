@@ -4,7 +4,7 @@ import { ArrowRight, Download, QrCode, ShieldCheck, Smartphone, Zap } from 'luci
 import { CATEGORIES } from '@/store/data/categories';
 import { PRODUCTS, productsByCategory } from '@/store/data/products';
 import { TESTIMONIALS } from '@/store/data/testimonials';
-import { ProductVisual } from '@/store/components/Covers';
+import { ProductVisual, HeroVisual } from '@/store/components/Covers';
 import ProductCard, { PriceTag } from '@/store/components/ProductCard';
 import CategoryIcon from '@/store/components/CategoryIcon';
 import FaqList, { faqJsonLd } from '@/store/components/Faq';
@@ -26,6 +26,7 @@ const HOME_FAQ = [
 
 export default function HomePage() {
   const featured = PRODUCTS.find((p) => p.id === 'all-in-one-business-bundle')!;
+  const heroItems = ['staff-salary-attendance-sheet', 'festival-post-canva-pack', 'whatsapp-business-message-scripts-500', 'business-plan-template-word-excel', 'hindi-ai-prompts-for-business-300'].map((id) => PRODUCTS.find((p) => p.id === id)!);
   const best = PRODUCTS.filter((p) => !p.isBundle && p.badge && p.badge !== 'Course').slice(0, 6);
   return (
     <>
@@ -43,8 +44,17 @@ export default function HomePage() {
                 <Link href="/products" className="st-btn accent">Browse products <ArrowRight size={18} /></Link>
                 <Link href={`/product/${featured.slug}`} className="st-btn outline">All-in-One Bundle</Link>
               </div>
+              <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-white/15 pt-5 text-center sm:text-left">
+                {[[String(PRODUCTS.length), 'Products & bundles'], ['₹99', 'Starting price'], ['1 min', 'To download']].map(([v, l]) => (
+                  <div key={l}><dt className="text-2xl font-extrabold text-amber-300 sm:text-3xl">{v}</dt><dd className="text-xs font-semibold text-teal-100 sm:text-sm">{l}</dd></div>
+                ))}
+              </dl>
             </div>
-            <div className="relative z-10"><ProductVisual p={featured} className="!bg-white/10 !bg-none" /></div>
+            <div className="relative z-10"><HeroVisual items={heroItems} chips={[
+              { icon: <Zap size={16} color="#f59e0b" />, text: 'Instant download', pos: 'left-0 top-[12%]' },
+              { icon: <QrCode size={16} color="#0f766e" />, text: 'UPI se pay', pos: 'right-0 top-[30%]' },
+              { icon: <Download size={16} color="#7c3aed" />, text: '₹99 se shuru', pos: 'bottom-[8%] left-[6%]' },
+            ]} /></div>
           </div>
         </div>
       </section>
@@ -61,13 +71,25 @@ export default function HomePage() {
       <section className="st-section">
         <div className="st-container">
           <h2 className="st-h2 mb-2">Categories</h2><p className="st-lead mb-8">Apne kaam ke hisaab se chuniye.</p>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {CATEGORIES.map((c) => (
-              <Link key={c.slug} href={`/category/${c.slug}`} className="st-card hoverable flex items-center gap-4 p-5">
-                <CategoryIcon c={c} />
-                <div><p className="font-extrabold">{c.name}</p><p className="text-sm text-[var(--st-muted)]">{c.short} · {productsByCategory(c.slug).length} products</p></div>
-              </Link>
-            ))}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {CATEGORIES.map((c) => {
+              const n = productsByCategory(c.slug).length;
+              return (
+                <Link key={c.slug} href={`/category/${c.slug}`} className="st-card hoverable group relative flex flex-col gap-4 overflow-hidden p-6"
+                  style={{ background: `linear-gradient(145deg, #fff 40%, ${c.accent}14)`, borderTop: `4px solid ${c.accent}` }}>
+                  <div className="pointer-events-none absolute -bottom-6 -right-6 h-32 w-32 rounded-full opacity-[.12]" style={{ background: c.accent }} />
+                  <CategoryIcon c={c} solid />
+                  <div>
+                    <p className="text-lg font-extrabold">{c.name}</p>
+                    <p className="mt-1 text-sm text-[var(--st-muted)]">{c.short}</p>
+                  </div>
+                  <div className="mt-auto flex items-center justify-between">
+                    <span className="rounded-full px-3 py-1 text-xs font-bold" style={{ background: `${c.accent}1a`, color: c.accent }}>{n} products</span>
+                    <span className="flex items-center gap-1 text-sm font-bold transition group-hover:translate-x-1" style={{ color: c.accent }}>Explore <ArrowRight size={16} /></span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
