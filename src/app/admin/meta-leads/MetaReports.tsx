@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
 
 export interface ReportLead {
@@ -25,19 +25,32 @@ interface Props {
   leads: ReportLead[];
   monthFilter: string;
   campaignFilter: string;
+  live?: boolean;
+  refreshKey?: number;
   onMonth: (m: string) => void;
   onCampaign: (c: string) => void;
 }
 
-export const monthKey = (iso: string) => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-};
+const CAMPAIGN_POLL_MS = 30_000;
+
+export const monthKey = (iso: string) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+  }).format(new Date(iso));
+
 const monthLabel = (k: string) => {
   const [y, m] = k.split('-').map(Number);
-  return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-IN', {
+    timeZone: 'UTC',
+    month: 'long',
+    year: 'numeric',
+  });
 };
-const fmtDate = (iso: string | number | null) => (iso ? new Date(iso).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '-');
+
+const fmtDate = (iso: string | number | null) =>
+  iso ? new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium' }) : '-';
 
 const stateStyle = (s: string) =>
   s === 'ACTIVE'
@@ -46,29 +59,91 @@ const stateStyle = (s: string) =>
       ? 'bg-amber-50 text-amber-700 border-amber-200'
       : 'bg-slate-100 text-slate-500 border-slate-200';
 
-export default function MetaReports({ leads, monthFilter, campaignFilter, onMonth, onCampaign }: Props) {
+export default function MetaReports({
+  leads,
+  monthFilter,
+  campaignFilter,
+  live = true,
+  refreshKey = 0,
+  onMonth,
+  onCampaign,
+}: Props) {
   const [open, setOpen] = useState(true);
   const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
   const [campErrors, setCampErrors] = useState<string[]>([]);
   const [loadingCamp, setLoadingCamp] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+
+  const fetchingRef = useRef(false);
+  const lastFetchAtRef = useRef(0);
+  const prevLeadCountRef = useRef<number | null>(null);
 
   const loadCampaigns = useCallback(async () => {
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
     setLoadingCamp(true);
     try {
-      const r = await (await fetch('/api/admin/meta-leads/campaigns', { cache: 'no-store' })).json();
+      const res = await fetch('/api/admin/meta-leads/campaigns', { cache: 'no-store' });
+      const r = await res.json();
       setCampaigns(r.campaigns ?? []);
       setCampErrors(r.errors ?? (r.error ? [r.error] : []));
+      lastFetchAtRef.current = Date.now();
+      setLastUpdated(
+        new Date().toLocaleTimeString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+        })
+      );
     } catch {
       setCampErrors(['Could not reach Meta for the campaign list']);
     } finally {
+      fetchingRef.current = false;
       setLoadingCamp(false);
     }
   }, []);
 
+  // Initial load + explicit refreshKey trigger (from top Refresh button or Sync/Import)
   useEffect(() => {
     const t = setTimeout(loadCampaigns, 0);
     return () => clearTimeout(t);
-  }, [loadCampaigns]);
+  }, [loadCampaigns, refreshKey]);
+
+  // Periodic live polling for campaign status, spend & active count + tab visibility resume
+  useEffect(() => {
+    if (!live) return;
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadCampaigns();
+      }
+    }, CAMPAIGN_POLL_MS);
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchAtRef.current > 15_000) {
+        loadCampaigns();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [live, loadCampaigns]);
+
+  // Auto-refresh campaign metrics whenever stored lead count changes (e.g. live webhook / sync)
+  useEffect(() => {
+    if (prevLeadCountRef.current === null) {
+      prevLeadCountRef.current = leads.length;
+      return;
+    }
+    if (prevLeadCountRef.current === leads.length) return;
+    prevLeadCountRef.current = leads.length;
+    const t = setTimeout(loadCampaigns, 300);
+    return () => clearTimeout(t);
+  }, [leads.length, loadCampaigns]);
 
   const months = useMemo(() => {
     const m = new Map<string, { total: number; NEW: number; CONTACTED: number; QUALIFIED: number; JUNK: number }>();
@@ -84,11 +159,11 @@ export default function MetaReports({ leads, monthFilter, campaignFilter, onMont
 
   const maxMonth = Math.max(1, ...months.map(([, r]) => r.total));
 
-  // Campaigns found in stored leads, joined with live Meta status by campaign name
+  // Campaigns found in stored leads, joined with live Meta status by trimmed campaign name
   const rows = useMemo(() => {
     const stored = new Map<string, { count: number; first: string; last: string }>();
     for (const l of leads) {
-      const name = l.campaignName || '(no campaign name)';
+      const name = (l.campaignName || '').trim() || '(no campaign name)';
       const s = stored.get(name);
       if (!s) stored.set(name, { count: 1, first: l.createdAt, last: l.createdAt });
       else {
@@ -97,10 +172,10 @@ export default function MetaReports({ leads, monthFilter, campaignFilter, onMont
         if (l.createdAt > s.last) s.last = l.createdAt;
       }
     }
-    const live = new Map((campaigns ?? []).map((c) => [c.name, c]));
-    const names = new Set<string>([...stored.keys(), ...live.keys()]);
+    const liveMap = new Map((campaigns ?? []).map((c) => [c.name.trim(), c]));
+    const names = new Set<string>([...stored.keys(), ...liveMap.keys()]);
     return [...names]
-      .map((name) => ({ name, stored: stored.get(name), live: live.get(name) }))
+      .map((name) => ({ name, stored: stored.get(name), live: liveMap.get(name) }))
       .sort((a, b) => {
         const ra = a.live?.effectiveStatus === 'ACTIVE' ? 0 : 1;
         const rb = b.live?.effectiveStatus === 'ACTIVE' ? 0 : 1;
@@ -116,7 +191,9 @@ export default function MetaReports({ leads, monthFilter, campaignFilter, onMont
         <span className="flex items-center gap-2 text-xs font-extrabold text-slate-800">
           <BarChart3 size={14} /> Reports: month-wise leads &amp; campaigns
           {campaigns && (
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">{activeCount} active campaign(s)</span>
+            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+              {activeCount} active campaign(s)
+            </span>
           )}
         </span>
         {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -167,7 +244,9 @@ export default function MetaReports({ leads, monthFilter, campaignFilter, onMont
                   ))}
                   {months.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-3 py-6 text-center text-slate-400">No leads yet</td>
+                      <td colSpan={6} className="px-3 py-6 text-center text-slate-400">
+                        No leads yet
+                      </td>
                     </tr>
                   )}
                 </tbody>
@@ -177,15 +256,21 @@ export default function MetaReports({ leads, monthFilter, campaignFilter, onMont
           </div>
 
           <div>
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex items-center justify-between gap-2">
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Campaigns (live status from Meta)</p>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 {campaignFilter && (
                   <button onClick={() => onCampaign('')} className="text-[10px] font-bold text-indigo-600 cursor-pointer">
                     Clear campaign filter
                   </button>
                 )}
-                <button onClick={loadCampaigns} title="Refresh campaign status" className="text-slate-500 cursor-pointer">
+                {lastUpdated && (
+                  <span className="text-[10px] text-slate-400 font-medium">
+                    {live ? 'Auto • ' : ''}
+                    {lastUpdated}
+                  </span>
+                )}
+                <button onClick={loadCampaigns} title="Refresh campaign status" className="text-slate-500 hover:text-slate-800 cursor-pointer">
                   <RefreshCw size={12} className={loadingCamp ? 'animate-spin' : ''} />
                 </button>
               </div>
@@ -225,7 +310,12 @@ export default function MetaReports({ leads, monthFilter, campaignFilter, onMont
                           <span className="text-[10px] text-slate-400">{campaigns ? 'not in ad account' : '...'}</span>
                         )}
                       </td>
-                      <td className="px-3 py-2 font-bold text-slate-900">{r.stored?.count ?? 0}</td>
+                      <td className="px-3 py-2">
+                        <span className="font-bold text-slate-900">{r.stored?.count ?? 0}</span>
+                        {r.live?.leads != null && r.live.leads !== (r.stored?.count ?? 0) && (
+                          <span className="block text-[10px] font-medium text-slate-400">Meta: {r.live.leads}</span>
+                        )}
+                      </td>
                       <td className="whitespace-nowrap px-3 py-2 text-slate-500">
                         {r.stored ? `${fmtDate(r.stored.first)} - ${fmtDate(r.stored.last)}` : fmtDate(r.live?.startTime ?? null)}
                       </td>
@@ -234,14 +324,16 @@ export default function MetaReports({ leads, monthFilter, campaignFilter, onMont
                   ))}
                   {rows.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-3 py-6 text-center text-slate-400">No campaigns found yet</td>
+                      <td colSpan={5} className="px-3 py-6 text-center text-slate-400">
+                        No campaigns found yet
+                      </td>
                     </tr>
                   )}
                 </tbody>
               </table>
             </div>
             <p className="mt-1 text-[10px] text-slate-400">
-              Status comes live from Meta (ACTIVE means the ad is running now). Click a campaign to filter the lead list below.
+              Status comes live from Meta (ACTIVE means the ad is running now) and auto-refreshes every 30s. Click a campaign to filter the lead list below.
             </p>
           </div>
         </div>

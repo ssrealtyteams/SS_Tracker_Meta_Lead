@@ -85,6 +85,7 @@ export default function MetaLeadsClient() {
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [monthFilter, setMonthFilter] = useState('');
   const [campaignFilter, setCampaignFilter] = useState('');
+  const [reportsRefreshKey, setReportsRefreshKey] = useState(0);
   const [flash, setFlash] = useState<Set<string>>(new Set());
   const knownIds = useRef<Set<string>>(new Set());
   const firstLoad = useRef(true);
@@ -140,6 +141,12 @@ export default function MetaLeadsClient() {
   const reloadSilently = useCallback(() => {
     firstLoad.current = true; // do not toast/beep for bulk-added leads
     load();
+    setReportsRefreshKey((k) => k + 1);
+  }, [load]);
+
+  const handleManualRefresh = useCallback(() => {
+    load();
+    setReportsRefreshKey((k) => k + 1);
   }, [load]);
 
   const patch = async (id: string, body: { status?: string; notes?: string }) => {
@@ -164,7 +171,7 @@ export default function MetaLeadsClient() {
     return leads.filter((l) => {
       if (statusFilter !== 'ALL' && l.status !== statusFilter) return false;
       if (monthFilter && monthKey(l.createdAt) !== monthFilter) return false;
-      if (campaignFilter && (l.campaignName || '(no campaign name)') !== campaignFilter) return false;
+      if (campaignFilter && ((l.campaignName || '').trim() || '(no campaign name)') !== campaignFilter) return false;
       if (!q) return true;
       return [l.name, l.phone, l.email, l.city, l.campaignName, l.adName, l.formName, ...answers(l).map(([, v]) => v)].some((v) =>
         v?.toLowerCase().includes(q)
@@ -247,7 +254,7 @@ export default function MetaLeadsClient() {
             {live ? 'Live: ON' : 'Live: OFF'}
           </button>
           <button
-            onClick={load}
+            onClick={handleManualRefresh}
             title="Refresh now"
             className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
           >
@@ -275,12 +282,14 @@ export default function MetaLeadsClient() {
         </div>
       )}
 
-      <MetaToolsPanel onChanged={reloadSilently} />
+      <MetaToolsPanel onChanged={reloadSilently} live={live} />
 
       <MetaReports
         leads={leads}
         monthFilter={monthFilter}
         campaignFilter={campaignFilter}
+        live={live}
+        refreshKey={reportsRefreshKey}
         onMonth={setMonthFilter}
         onCampaign={setCampaignFilter}
       />

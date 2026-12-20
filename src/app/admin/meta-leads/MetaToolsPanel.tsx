@@ -12,9 +12,15 @@ interface Health {
   warnings: string[];
 }
 
-const AUTO_SYNC_MS = 10 * 60 * 1000;
+const AUTO_SYNC_MS = 2 * 60 * 1000;
 
-export default function MetaToolsPanel({ onChanged }: { onChanged: (silent: boolean) => void }) {
+export default function MetaToolsPanel({
+  onChanged,
+  live = true,
+}: {
+  onChanged: (silent: boolean) => void;
+  live?: boolean;
+}) {
   const [health, setHealth] = useState<Health | null>(null);
   const [open, setOpen] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -55,12 +61,15 @@ export default function MetaToolsPanel({ onChanged }: { onChanged: (silent: bool
       loadHealth();
       sync(true);
     }, 0);
-    const t = setInterval(() => sync(true), AUTO_SYNC_MS);
+    if (!live) return () => clearTimeout(t0);
+    const t = setInterval(() => {
+      if (document.visibilityState === 'visible') sync(true);
+    }, AUTO_SYNC_MS);
     return () => {
       clearTimeout(t0);
       clearInterval(t);
     };
-  }, [loadHealth, sync]);
+  }, [live, loadHealth, sync]);
 
   const subscribe = async () => {
     setBusy('sub');
@@ -206,7 +215,7 @@ export default function MetaToolsPanel({ onChanged }: { onChanged: (silent: bool
             />
           </div>
           <p className="text-[10px] text-slate-400">
-            Auto-sync runs every 10 minutes while this page is open and once every night, so a missed webhook never loses a lead. Excel
+            Auto-sync runs every 2 minutes while this page is open and once every night, so a missed webhook never loses a lead. Excel
             columns recognised: name, phone, email, city, campaign, ad, form, created time (Meta export works as is). Duplicates are skipped.
           </p>
         </div>
