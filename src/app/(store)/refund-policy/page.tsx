@@ -1,21 +1,21 @@
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'Refund Policy', description: 'SikhoBusiness refund aur cancellation policy for digital products.', alternates: { canonical: '/refund-policy' } };
+export const metadata: Metadata = { title: 'Refund Policy', description: 'SikhoBusiness refund and cancellation policy for digital products.', alternates: { canonical: '/refund-policy' } };
 
 export default function RefundPolicy() {
   return (
     <section className="st-section"><div className="st-container max-w-3xl st-prose">
-      <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-800">Draft — publish karne se pehle legal review zaroori hai.</p>
+      <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-800">Draft — please have this reviewed by a legal professional before publishing.</p>
       <h1 className="st-h1 mb-6">Refund Policy</h1>
-      <p>Hamare products digital hain jo payment ke turant baad deliver ho jaate hain. Isliye download link milne ke baad aam taur par refund ya cancellation nahi hota.</p>
-      <h2>Refund kab milega</h2>
-      <ul><li>Payment kat gaya par 24 ghante mein product/link nahi mila</li><li>File corrupt hai ya khul nahi rahi aur hum use theek nahi kar paaye</li><li>Galti se ek hi product do baar kharida gaya (download se pehle)</li></ul>
-      <h2>Refund kab nahi milega</h2>
-      <ul><li>Product pasand nahi aaya ya zaroorat nahi rahi</li><li>Download ke baad “mind change”</li></ul>
-      <h2>Kaise request karein</h2>
-      <p>Order ID ke saath support email ya WhatsApp par likhein. Approved refund 5–7 working din mein original payment method par aata hai.</p>
+      <p>Our products are digital and delivered immediately after payment. Once a download link has been issued, orders are generally not refundable or cancellable.</p>
+      <h2>When you will get a refund</h2>
+      <ul><li>You were charged but did not receive the product or link within 24 hours</li><li>The file is corrupt or will not open and we could not fix it</li><li>You accidentally bought the same product twice (before downloading)</li></ul>
+      <h2>When a refund is not available</h2>
+      <ul><li>You changed your mind or no longer need the product</li><li>You have already downloaded the files</li></ul>
+      <h2>How to request one</h2>
+      <p>Email or WhatsApp us with your order ID. Approved refunds reach your original payment method in 5–7 working days.</p>
       <h2>Done-with-you service</h2>
-      <p>Call fix hone se pehle cancel karne par refund hoga; call ho jaane ke baad nahi.</p>
+      <p>You can cancel for a full refund before a call is scheduled. Once the call has taken place, the service is not refundable.</p>
     </div></section>
   );
 }

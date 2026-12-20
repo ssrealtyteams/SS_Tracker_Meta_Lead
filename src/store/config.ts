@@ -10,7 +10,7 @@ export const STORE = {
   maxDownloadsPerFile: Number(process.env.STORE_MAX_DOWNLOADS || 5),
 } as const;
 
-export const whatsappLink = (text = 'Hi, mujhe SikhoBusiness ke products ke baare mein help chahiye.') =>
+export const whatsappLink = (text = 'Hi, I need help with SikhoBusiness products.') =>
   STORE.whatsappNumber ? `https://wa.me/${STORE.whatsappNumber}?text=${encodeURIComponent(text)}` : `mailto:${STORE.supportEmail}`;
 
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN');

@@ -9,7 +9,7 @@ export type CoverTheme = { from: string; to: string; tint: string; icon: LucideI
 
 // Rich, saturated cover palettes (from → to, tint = icon ring / chip colour)
 const PALETTE: [string, string, string][] = [
-  ['#0f766e', '#042f2e', '#5eead4'], // teal
+  ['#2563eb', '#0b1e5b', '#bfdbfe'], // blue
   ['#4338ca', '#1e1b4b', '#c7d2fe'], // indigo
   ['#be123c', '#4c0519', '#fecdd3'], // crimson
   ['#ea580c', '#7c2d12', '#fed7aa'], // orange

@@ -15,6 +15,6 @@ export default function PendingPoller({ order }: { order: string }) {
     return () => clearInterval(t);
   }, [order]);
   return paid
-    ? <p className="rounded-xl bg-green-50 p-4 font-bold text-green-800">Payment confirm ho gaya! Download link aapke email aur WhatsApp par bhej diya gaya hai. Neeche “Resend link” se bhi mangwa sakte hain.</p>
-    : <p className="flex items-center gap-2 rounded-xl bg-amber-50 p-4 font-semibold text-amber-800"><Loader2 className="animate-spin" size={18} /> Payment confirm ho raha hai… page band na karein. Link email aur WhatsApp par bhi aayega.</p>;
+    ? <p className="rounded-xl bg-green-50 p-4 font-bold text-green-800">Payment confirmed! Your download link has been sent to your email and WhatsApp. You can also request it again below.</p>
+    : <p className="flex items-center gap-2 rounded-xl bg-amber-50 p-4 font-semibold text-amber-800"><Loader2 className="animate-spin" size={18} /> Confirming your payment… please keep this page open. The link will also arrive by email and WhatsApp.</p>;
 }

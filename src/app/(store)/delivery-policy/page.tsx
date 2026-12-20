@@ -5,15 +5,15 @@ export const metadata: Metadata = { title: 'Delivery Policy', description: 'Sikh
 export default function DeliveryPolicy() {
   return (
     <section className="st-section"><div className="st-container max-w-3xl st-prose">
-      <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-800">Draft — publish karne se pehle legal review zaroori hai.</p>
+      <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-800">Draft — please have this reviewed by a legal professional before publishing.</p>
       <h1 className="st-h1 mb-6">Delivery Policy</h1>
-      <p>Koi physical shipping nahi hai. Sab products digital hain.</p>
-      <h2>Kaise aur kab</h2>
-      <ul><li>Payment verify hote hi download page screen par khulta hai</li><li>Download link aapke email aur WhatsApp number par bhi bheja jata hai</li><li>Link 7 din valid hai; har file 5 baar tak download ho sakti hai</li></ul>
-      <h2>Link nahi mila?</h2>
-      <p>Spam folder dekhein, phir “Resend my download link” use karein ya support se sampark karein. Hum email aur WhatsApp ko alag-alag bhejte hain, taaki ek fail ho to doosra pahunch jaye.</p>
-      <h2>Courses &amp; services</h2>
-      <p>Video courses private streaming/download links ke roop mein milte hain. Done-with-you setup mein call ka slot payment ke baad WhatsApp par confirm hota hai.</p>
+      <p>There is no physical shipping. Every product is delivered digitally.</p>
+      <h2>How and when</h2>
+      <ul><li>The download page opens on screen as soon as payment is verified</li><li>The download link is also sent to your email and WhatsApp number</li><li>Links stay valid for 7 days and each file can be downloaded up to 5 times</li></ul>
+      <h2>Didn’t get your link?</h2>
+      <p>Check your spam folder, then use “Resend my download link” or contact support. We send email and WhatsApp separately, so if one fails the other still reaches you.</p>
+      <h2>Courses and services</h2>
+      <p>Video courses are delivered as private streaming or download links. For the Done-with-you setup, we confirm your call slot on WhatsApp after payment.</p>
     </div></section>
   );
 }

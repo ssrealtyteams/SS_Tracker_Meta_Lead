@@ -15,10 +15,10 @@ function limited(ip: string) {
 // Always answers the same message so nobody can probe which emails/orders exist.
 export async function POST(req: Request) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'x';
-  if (limited(ip)) return NextResponse.json({ error: 'Bahut zyada requests. 1 minute baad try karein.' }, { status: 429 });
+  if (limited(ip)) return NextResponse.json({ error: 'Too many requests. Please try again in a minute.' }, { status: 429 });
   const b = (await req.json().catch(() => ({}))) as { contact?: string; orderId?: string };
   const contact = String(b.contact ?? '').trim().toLowerCase(), ref = String(b.orderId ?? '').trim();
-  const generic = NextResponse.json({ ok: true, message: 'Agar details sahi hain to download link email aur WhatsApp par bhej diya gaya hai.' });
+  const generic = NextResponse.json({ ok: true, message: 'If the details are correct, the download link has been sent to your email and WhatsApp.' });
   if (!contact || !ref) return generic;
 
   let o = await prismaRepo.findPaidForResend(ref);

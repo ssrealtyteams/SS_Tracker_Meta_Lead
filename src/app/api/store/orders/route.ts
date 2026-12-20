@@ -17,6 +17,6 @@ export async function POST(req: Request) {
     if (e instanceof PriceTamperError) return NextResponse.json({ error: 'Price mismatch.' }, { status: 400 });
     if (e instanceof InvalidOrderError) return NextResponse.json({ error: e.message }, { status: 400 });
     console.error('[store] order create failed', e);
-    return NextResponse.json({ error: 'Order nahi ban paya. Thodi der baad try karein.' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not create the order. Please try again shortly.' }, { status: 500 });
   }
 }

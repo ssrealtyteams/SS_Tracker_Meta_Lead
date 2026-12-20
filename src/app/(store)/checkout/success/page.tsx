@@ -25,7 +25,7 @@ export default async function Success({ searchParams }: { searchParams: Promise<
           <div className="st-card p-6 text-center">
             <CheckCircle2 size={44} className="mx-auto" color="#16a34a" />
             <h1 className="st-h1 mt-3 !text-3xl">Payment successful!</h1>
-            <p className="st-lead mt-2">Shukriya, {order.name}. Aapka product ready hai.</p>
+            <p className="st-lead mt-2">Thank you, {order.name}. Your product is ready.</p>
           </div>
           <div className="st-card space-y-1 p-5 text-sm">
             <p className="font-extrabold">Order summary</p>
@@ -34,15 +34,15 @@ export default async function Success({ searchParams }: { searchParams: Promise<
             <p>Amount paid: ₹{(order.amount / 100).toLocaleString('en-IN')}</p>
           </div>
           <Link href={`/download/${order.downloadToken}`} className="st-btn accent w-full !py-4 text-lg"><Download size={20} /> Download now</Link>
-          <p className="text-center text-sm text-[var(--st-muted)]">Link aapke email ({order.email}) aur WhatsApp par bhi bheja gaya hai. {files.length > 1 && `${files.length} files milengi.`}</p>
-          {product?.isService && <p className="rounded-xl bg-teal-50 p-3 text-sm font-semibold">Setup call ka slot hum WhatsApp par confirm karenge.</p>}
-          <div className="st-frame p-5"><p className="relative z-10 font-extrabold">Aur products dekhein</p><Link className="st-btn sm relative z-10 mt-3" href="/products">Browse more</Link></div>
+          <p className="text-center text-sm text-[var(--st-muted)]">The link has also been sent to your email ({order.email}) and WhatsApp. {files.length > 1 && `You will get ${files.length} files.`}</p>
+          {product?.isService && <p className="rounded-xl bg-violet-50 p-3 text-sm font-semibold">We will confirm your setup call slot on WhatsApp.</p>}
+          <div className="st-frame p-5"><p className="relative z-10 font-extrabold">Keep learning</p><Link className="st-btn sm relative z-10 mt-3" href="/products">Browse more</Link></div>
         </>
       ) : orderRef ? (
         <><h1 className="st-h1 !text-3xl">Thank you!</h1><PendingPoller order={orderRef} />
           <Link href="/download/resend" className="st-btn outline">Resend my download link</Link></>
       ) : (
-        <><h1 className="st-h1 !text-3xl">Order nahi mila</h1><Link href="/products" className="st-btn">Products dekhein</Link></>
+        <><h1 className="st-h1 !text-3xl">Order not found</h1><Link href="/products" className="st-btn">Browse products</Link></>
       )}
     </div></section>
   );

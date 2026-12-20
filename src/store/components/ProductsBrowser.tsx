@@ -37,7 +37,7 @@ export default function ProductsBrowser({ products, categories, initialCategory 
       <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-2" role="group" aria-label="Categories">
         {tab('all', 'All')}{categories.map((c) => tab(c.slug, c.name))}
       </div>
-      {list.length === 0 ? <p className="st-card p-8 text-center text-[var(--st-muted)]">Kuch nahi mila. Doosra shabd try karein.</p> : (
+      {list.length === 0 ? <p className="st-card p-8 text-center text-[var(--st-muted)]">Nothing found. Try a different word.</p> : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
       )}
     </div>

@@ -6,10 +6,10 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 export function invoiceEmailHtml(o: OrderRecord, link: string) {
   const amount = (o.amount / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 });
   return `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#0f172a">
-<h2 style="color:#0f766e">Payment received — thank you, ${esc(o.name)}!</h2>
-<p>Aapka product ready hai:</p>
-<p><a href="${esc(link)}" style="background:#0f766e;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Download now</a></p>
-<p style="font-size:13px;color:#475569">Link ${STORE.tokenTtlDays} din valid hai. Link kho jaye to ${esc(STORE.siteUrl)}/download/resend se dobara mangwa lein.</p>
+<h2 style="color:#5b4bff">Payment received — thank you, ${esc(o.name)}!</h2>
+<p>Your product is ready:</p>
+<p><a href="${esc(link)}" style="background:#5b4bff;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Download now</a></p>
+<p style="font-size:13px;color:#475569">This link is valid for ${STORE.tokenTtlDays} days. If you lose it, request a new one at ${esc(STORE.siteUrl)}/download/resend.</p>
 <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:18px">
 <tr><td colspan="2" style="padding:8px;background:#f1f5f9;font-weight:bold">Invoice / Order summary</td></tr>
 <tr><td style="padding:8px;border-bottom:1px solid #e2e8f0">Order ID</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${esc(o.razorpayOrderId)}</td></tr>

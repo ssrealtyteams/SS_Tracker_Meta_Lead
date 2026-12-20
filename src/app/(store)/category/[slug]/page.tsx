@@ -35,7 +35,7 @@ export default async function CategoryPage({ params }: P) {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{items.map((p) => <ProductCard key={p.id} p={p} />)}</div>
           {c.slug !== 'courses-bundles' && bundle && (
             <div className="st-card mt-10 flex flex-col items-start gap-3 p-6 md:flex-row md:items-center md:justify-between">
-              <div><p className="font-extrabold">Sab kuch ek saath chahiye?</p><p className="text-sm text-[var(--st-muted)]">{bundle.title} — categories 1–5 ke saare products, bada saving.</p></div>
+              <div><p className="font-extrabold">Want everything in one go?</p><p className="text-sm text-[var(--st-muted)]">{bundle.title} — categories 1–5 — every resource from categories 1–5 at a big saving.</p></div>
               <Link href={`/product/${bundle.slug}`} className="st-btn">See the bundle</Link>
             </div>
           )}

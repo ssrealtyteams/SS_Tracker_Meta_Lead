@@ -47,9 +47,9 @@ export default async function ProductPage({ params }: P) {
           <div className="lg:sticky lg:top-24">
             <ProductVisual p={p} className="!rounded-3xl" />
             <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs font-bold text-[var(--st-muted)]">
-              <div className="st-card p-2"><Zap className="mx-auto mb-1" size={18} color="#0f766e" />Instant delivery</div>
-              <div className="st-card p-2"><ShieldCheck className="mx-auto mb-1" size={18} color="#0f766e" />Secure payment</div>
-              <div className="st-card p-2"><Download className="mx-auto mb-1" size={18} color="#0f766e" />Email + WhatsApp</div>
+              <div className="st-card p-2"><Zap className="mx-auto mb-1" size={18} color="#5b4bff" />Instant delivery</div>
+              <div className="st-card p-2"><ShieldCheck className="mx-auto mb-1" size={18} color="#5b4bff" />Secure payment</div>
+              <div className="st-card p-2"><Download className="mx-auto mb-1" size={18} color="#5b4bff" />Email + WhatsApp</div>
             </div>
           </div>
           <div>
@@ -58,17 +58,17 @@ export default async function ProductPage({ params }: P) {
             <p className="mt-2 text-lg font-semibold" style={{ color: 'var(--st-primary)' }}>{p.subtitle}</p>
             <p className="st-lead mt-3">{p.shortDescription}</p>
             <div className="mt-5 space-y-3"><PriceTag p={p} big /><OfferCountdown endsAt={p.offerEndsAt} /></div>
-            <div className="mt-5 hidden sm:block"><BuyButton productId={p.id} title={p.title} price={p.price} label={`Buy Now — ₹${p.price.toLocaleString('en-IN')}`} className="st-btn accent !px-8 !py-4 text-lg" /></div>
-            <p className="mt-3 text-sm text-[var(--st-muted)]">Payment ke turant baad download link screen, email aur WhatsApp par. Format: {p.format}.</p>
+            <div className="mt-5 hidden sm:block"><BuyButton productId={p.id} title={p.title} price={p.price} label={`Buy now — ₹${p.price.toLocaleString('en-IN')}`} className="st-btn accent !px-8 !py-4 text-lg" /></div>
+            <p className="mt-3 text-sm text-[var(--st-muted)]">Your download link appears on screen right after payment and is also sent by email and WhatsApp. Format: {p.format}.</p>
 
-            <h2 className="st-h2 mt-10 !text-2xl">Andar kya milega</h2>
-            <ul className="mt-4 space-y-2">{p.whatsInside.map((i) => <li key={i} className="flex gap-2"><CheckCircle2 size={20} className="mt-0.5 shrink-0" color="#0f766e" />{i}</li>)}</ul>
-            {included.length > 0 && p.isBundle && <p className="mt-3 text-sm font-semibold text-[var(--st-muted)]">Is bundle mein {included.length} products shamil hain — sab ek hi download page par.</p>}
+            <h2 className="st-h2 mt-10 !text-2xl">What’s inside</h2>
+            <ul className="mt-4 space-y-2">{p.whatsInside.map((i) => <li key={i} className="flex gap-2"><CheckCircle2 size={20} className="mt-0.5 shrink-0" color="#5b4bff" />{i}</li>)}</ul>
+            {included.length > 0 && p.isBundle && <p className="mt-3 text-sm font-semibold text-[var(--st-muted)]">This bundle includes {included.length} resources — all on one download page.</p>}
 
-            <h2 className="st-h2 mt-8 !text-2xl">Yeh kiske liye hai</h2>
+            <h2 className="st-h2 mt-8 !text-2xl">Who it’s for</h2>
             <ul className="mt-3 space-y-2">{p.whoIsItFor.map((i) => <li key={i} className="flex gap-2"><CheckCircle2 size={20} className="mt-0.5 shrink-0" color="#f59e0b" />{i}</li>)}</ul>
 
-            <h2 className="st-h2 mt-8 !text-2xl">Fayde</h2>
+            <h2 className="st-h2 mt-8 !text-2xl">Benefits</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">{p.benefits.map((b) => <div key={b} className="st-card p-4 text-sm font-semibold">{b}</div>)}</div>
           </div>
         </div>
@@ -76,13 +76,13 @@ export default async function ProductPage({ params }: P) {
 
       {bundle && (
         <section className="st-section !py-6"><div className="st-container">
-          <div className="st-frame flex flex-col gap-3 p-6 md:flex-row md:items-center md:justify-between"><div className="relative z-10"><p className="font-extrabold">Is product ke saath aur bhi milega</p><p className="text-sm text-[var(--st-muted)]">{bundle.title} mein yeh product shamil hai — poora bundle ₹{bundle.price.toLocaleString('en-IN')}.</p></div>
+          <div className="st-frame flex flex-col gap-3 p-6 md:flex-row md:items-center md:justify-between"><div className="relative z-10"><p className="font-extrabold">Get more with this one</p><p className="text-sm text-[var(--st-muted)]">{bundle.title} includes this product — the full bundle is ₹{bundle.price.toLocaleString('en-IN')}.</p></div>
             <Link href={`/product/${bundle.slug}`} className="st-btn relative z-10">See bundle</Link></div>
         </div></section>
       )}
 
       <section className="st-section alt"><div className="st-container max-w-3xl">
-        <h2 className="st-h2 mb-5">Aksar pooche jaane wale sawal</h2>
+        <h2 className="st-h2 mb-5">Frequently asked questions</h2>
         <FaqList items={p.faqs} />
       </div></section>
 
@@ -96,7 +96,7 @@ export default async function ProductPage({ params }: P) {
       {/* Sticky mobile buy bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-[var(--st-border)] bg-white p-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] sm:hidden">
         <div><p className="st-price !text-xl">₹{p.price.toLocaleString('en-IN')}</p>{p.mrp > p.price && <p className="st-mrp text-xs">₹{p.mrp.toLocaleString('en-IN')}</p>}</div>
-        <BuyButton productId={p.id} title={p.title} price={p.price} label="Buy Now" className="st-btn accent flex-1" />
+        <BuyButton productId={p.id} title={p.title} price={p.price} label="Buy now" className="st-btn accent flex-1" />
       </div>
     </>
   );
